@@ -1,0 +1,338 @@
+{
+ "herrerasaurus": {
+  "ad": "Herrerasaurus",
+  "grup": "erken",
+  "boy": 4.5,
+  "kg": 240.0,
+  "bes": "et"
+ },
+ "staurikosaurus": {
+  "ad": "Staurikosaurus",
+  "grup": "erken",
+  "boy": 2.25,
+  "kg": 20.0,
+  "bes": "et"
+ },
+ "sanjuansaurus": {
+  "ad": "Sanjuansaurus",
+  "grup": "erken",
+  "boy": 3.1,
+  "kg": 75.0,
+  "bes": "et"
+ },
+ "gnathovorax": {
+  "ad": "Gnathovorax",
+  "grup": "erken",
+  "boy": 3.2,
+  "kg": 95.0,
+  "bes": "et"
+ },
+ "eodromaeus": {
+  "ad": "Eodromaeus",
+  "grup": "erken",
+  "boy": 1.2,
+  "kg": 5.0,
+  "bes": "et"
+ },
+ "chindesaurus": {
+  "ad": "Chindesaurus",
+  "grup": "erken",
+  "boy": 2.2,
+  "kg": 22.0,
+  "bes": "et"
+ },
+ "daemonosaurus": {
+  "ad": "Daemonosaurus",
+  "grup": "erken",
+  "boy": 1.9,
+  "kg": 18.0,
+  "bes": "et"
+ },
+ "tawa": {
+  "ad": "Tawa",
+  "grup": "erken",
+  "boy": 2.4,
+  "kg": 16.0,
+  "bes": "et"
+ },
+ "coelophysis": {
+  "ad": "Coelophysis",
+  "grup": "ter",
+  "boy": 3.0,
+  "kg": 22.0,
+  "bes": "et"
+ },
+ "camposaurus": {
+  "ad": "Camposaurus",
+  "grup": "ter",
+  "boy": 2.7,
+  "kg": 16.0,
+  "bes": "et"
+ },
+ "procompsognathus": {
+  "ad": "Procompsognathus",
+  "grup": "ter",
+  "boy": 1.1,
+  "kg": 1.0,
+  "bes": "et"
+ },
+ "liliensternus": {
+  "ad": "Liliensternus",
+  "grup": "ter",
+  "boy": 5.2,
+  "kg": 130.0,
+  "bes": "et"
+ },
+ "lophostropheus": {
+  "ad": "Lophostropheus",
+  "grup": "ter",
+  "boy": 4.2,
+  "kg": 110.0,
+  "bes": "et"
+ },
+ "zupaysaurus": {
+  "ad": "Zupaysaurus",
+  "grup": "ter",
+  "boy": 4.2,
+  "kg": 110.0,
+  "bes": "et"
+ },
+ "lepidus": {
+  "ad": "Lepidus",
+  "grup": "ter",
+  "boy": 2.1,
+  "kg": 9.0,
+  "bes": "et"
+ },
+ "powellvenator": {
+  "ad": "Powellvenator",
+  "grup": "ter",
+  "boy": 1.8,
+  "kg": 6.0,
+  "bes": "et"
+ },
+ "gojirasaurus": {
+  "ad": "Gojirasaurus",
+  "grup": "ter",
+  "boy": 5.6,
+  "kg": 170.0,
+  "bes": "et"
+ },
+ "eoraptor": {
+  "ad": "Eoraptor",
+  "grup": "kucuk",
+  "boy": 1.3,
+  "kg": 8.0,
+  "bes": "hep"
+ },
+ "buriolestes": {
+  "ad": "Buriolestes",
+  "grup": "kucuk",
+  "boy": 1.5,
+  "kg": 7.0,
+  "bes": "et"
+ },
+ "panphagia": {
+  "ad": "Panphagia",
+  "grup": "kucuk",
+  "boy": 1.3,
+  "kg": 5.0,
+  "bes": "hep"
+ },
+ "saturnalia": {
+  "ad": "Saturnalia",
+  "grup": "kucuk",
+  "boy": 1.7,
+  "kg": 10.0,
+  "bes": "hep"
+ },
+ "chromogisaurus": {
+  "ad": "Chromogisaurus",
+  "grup": "kucuk",
+  "boy": 1.9,
+  "kg": 12.0,
+  "bes": "hep"
+ },
+ "pampadromaeus": {
+  "ad": "Pampadromaeus",
+  "grup": "kucuk",
+  "boy": 1.5,
+  "kg": 7.0,
+  "bes": "hep"
+ },
+ "bagualosaurus": {
+  "ad": "Bagualosaurus",
+  "grup": "kucuk",
+  "boy": 2.5,
+  "kg": 35.0,
+  "bes": "ot"
+ },
+ "nhandumirim": {
+  "ad": "Nhandumirim",
+  "grup": "kucuk",
+  "boy": 1.4,
+  "kg": 5.0,
+  "bes": "hep"
+ },
+ "mbiresaurus": {
+  "ad": "Mbiresaurus",
+  "grup": "kucuk",
+  "boy": 1.8,
+  "kg": 20.0,
+  "bes": "hep"
+ },
+ "guaibasaurus": {
+  "ad": "Guaibasaurus",
+  "grup": "kucuk",
+  "boy": 2.6,
+  "kg": 35.0,
+  "bes": "hep"
+ },
+ "thecodontosaurus": {
+  "ad": "Thecodontosaurus",
+  "grup": "kucuk",
+  "boy": 2.0,
+  "kg": 15.0,
+  "bes": "ot"
+ },
+ "pantydraco": {
+  "ad": "Pantydraco",
+  "grup": "kucuk",
+  "boy": 1.5,
+  "kg": 6.0,
+  "bes": "hep"
+ },
+ "asylosaurus": {
+  "ad": "Asylosaurus",
+  "grup": "kucuk",
+  "boy": 2.1,
+  "kg": 20.0,
+  "bes": "ot"
+ },
+ "plateosaurus": {
+  "ad": "Plateosaurus",
+  "grup": "iri",
+  "boy": 6.5,
+  "kg": 1050.0,
+  "bes": "ot"
+ },
+ "plateosauravus": {
+  "ad": "Plateosauravus",
+  "grup": "iri",
+  "boy": 8.0,
+  "kg": 2200.0,
+  "bes": "ot"
+ },
+ "efraasia": {
+  "ad": "Efraasia",
+  "grup": "iri",
+  "boy": 5.5,
+  "kg": 600.0,
+  "bes": "ot"
+ },
+ "ruehleia": {
+  "ad": "Ruehleia",
+  "grup": "iri",
+  "boy": 7.6,
+  "kg": 1900.0,
+  "bes": "ot"
+ },
+ "unaysaurus": {
+  "ad": "Unaysaurus",
+  "grup": "iri",
+  "boy": 2.5,
+  "kg": 48.0,
+  "bes": "ot"
+ },
+ "macrocollum": {
+  "ad": "Macrocollum",
+  "grup": "iri",
+  "boy": 3.5,
+  "kg": 100.0,
+  "bes": "ot"
+ },
+ "jaklapallisaurus": {
+  "ad": "Jaklapallisaurus",
+  "grup": "iri",
+  "boy": 5.0,
+  "kg": 500.0,
+  "bes": "ot"
+ },
+ "nambalia": {
+  "ad": "Nambalia",
+  "grup": "iri",
+  "boy": 4.0,
+  "kg": 250.0,
+  "bes": "ot"
+ },
+ "coloradisaurus": {
+  "ad": "Coloradisaurus",
+  "grup": "iri",
+  "boy": 4.0,
+  "kg": 250.0,
+  "bes": "ot"
+ },
+ "riojasaurus": {
+  "ad": "Riojasaurus",
+  "grup": "iri",
+  "boy": 7.0,
+  "kg": 1200.0,
+  "bes": "ot"
+ },
+ "mussaurus": {
+  "ad": "Mussaurus",
+  "grup": "iri",
+  "boy": 6.5,
+  "kg": 1300.0,
+  "bes": "ot"
+ },
+ "eucnemesaurus": {
+  "ad": "Eucnemesaurus",
+  "grup": "iri",
+  "boy": 6.0,
+  "kg": 1000.0,
+  "bes": "ot"
+ },
+ "melanorosaurus": {
+  "ad": "Melanorosaurus",
+  "grup": "iri",
+  "boy": 8.0,
+  "kg": 1500.0,
+  "bes": "ot"
+ },
+ "lessemsaurus": {
+  "ad": "Lessemsaurus",
+  "grup": "iri",
+  "boy": 10.0,
+  "kg": 7000.0,
+  "bes": "ot"
+ },
+ "ingentia": {
+  "ad": "Ingentia",
+  "grup": "iri",
+  "boy": 9.0,
+  "kg": 6000.0,
+  "bes": "ot"
+ },
+ "blikanasaurus": {
+  "ad": "Blikanasaurus",
+  "grup": "iri",
+  "boy": 4.5,
+  "kg": 500.0,
+  "bes": "ot"
+ },
+ "camelotia": {
+  "ad": "Camelotia",
+  "grup": "iri",
+  "boy": 9.5,
+  "kg": 2500.0,
+  "bes": "ot"
+ },
+ "pisanosaurus": {
+  "ad": "Pisanosaurus",
+  "grup": "tar",
+  "boy": 1.2,
+  "kg": 2.0,
+  "bes": "ot"
+ }
+}

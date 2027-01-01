@@ -13,4 +13,4 @@ Freesound, CC0 süzgeçli aramadan. Kayıt sayfaları isteği reddettiği için 
 | sahin | https://freesound.org/s/562800/ |
 | kirlangic | https://freesound.org/s/567349/ |
 
-Üretim: `ses/arac/uret.py` (ham mp3 dosyaları depoda değil).
+Üretim: `ses/arac/dinozor.py` (ham kayıtlar `ses/ham` klasöründe).
