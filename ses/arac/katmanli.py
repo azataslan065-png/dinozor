@@ -4,7 +4,7 @@ import os,json,subprocess,numpy as np
 from motor import *
 ai=parcalar(oku('ses/yz-deneme/iri_hayvan_homurtu.ogg'),tonal=False,mn=.5,mx=1.8,adet=3)
 T=json.load(open('ses/arac/turler.json'))
-iri=sorted([k for k,v in T.items() if v['grup'].startswith('iri') and os.path.isdir(f'ses/turler/{k}')],key=lambda k:-T[k]['kg'])
+iri=sorted([k for k,v in T.items() if v['grup'].startswith('iri') and os.path.isdir(f'ses/turler/{k}')],key=lambda k:-T[k]['kg'])+['herrerasaurus']
 ornek=[];kotu=0;n_dosya=0
 for i,t in enumerate(iri):
     oran=float(np.clip(1.0*(T[t]['kg']/1050)**-.13,.75,1.12))

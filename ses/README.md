@@ -13,4 +13,4 @@ Oyunda yapılacak: aynı sesi arka arkaya çalmama, ±%5 perde oynaması, uzakl�
 
 `arac/yazidan.py` (AudioLDM, cvssp/audioldm-l-full; torch 2.8, diffusers 0.32.2, transformers 4.46.3). Model ticari kullanıma kapalı: `yz-deneme/` sesleri yayımlanacak sürüme girmez.
 
-`katmanli/`: iri türlerin çağrı ve tehdit sesleri, yapay zekâ katmanlı (AZAT onayladı). Oyun önce buraya bakar, yoksa `turler/`. Katman ticari kullanıma kapalı.
+`katmanli/`: iri türlerin ve Herrerasaurus'un çağrı ve tehdit sesleri, yapay zekâ katmanlı (AZAT onayladı). Oyun önce buraya bakar, yoksa `turler/`. Katman ticari kullanıma kapalı.
