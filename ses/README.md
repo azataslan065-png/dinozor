@@ -8,3 +8,7 @@
 - `deneme/`: ilk 48 deneme sesi (eski).
 
 Oyunda yapılacak: aynı sesi arka arkaya çalmama, ±%5 perde oynaması, uzaklığa göre boğuklaşma.
+
+## Yazıdan ses denemesi
+
+`arac/yazidan.py` (AudioLDM, cvssp/audioldm-l-full; torch 2.8, diffusers 0.32.2, transformers 4.46.3). Model ticari kullanıma kapalı: `yz-deneme/` sesleri yayımlanacak sürüme girmez.
