@@ -10,7 +10,15 @@ const NE := {
 	"hep": "Hem et hem bitki yer. Yavruyken böcek; büyüdükçe yumuşak sürgün ve küçük hayvan."}
 const KISA := {"et": "böcek · küçük av", "ot": "eğrelti · atkuyruğu · sürgün", "hep": "böcek · sürgün · küçük av"}
 
+static func kisa(t: Dictionary) -> String:
+	return "balık · böcek" if t.get("ucar", false) else KISA[t.bes]
+
+static func ne(t: Dictionary) -> String:
+	return "Balık ve böcek yer. Yavruyken böcek; büyüdükçe su yüzeyinden balık." if t.get("ucar", false) else NE[t.bes]
+
 static func kanit(t: Dictionary) -> Array:      # [etiket, metin]
+	if t.get("ucar", false):
+		return ["FOSİL KANITI", "Bir Eudimorphodon iskeletinin karın bölgesinde balık pulları bulundu."]
 	if t.get("kimlik", "") == "coelophysis":
 		return ["FOSİL KANITI", "Bir Coelophysis iskeletinin karın bölgesinde küçük bir timsah akrabasının kemikleri bulundu."]
 	var dis: String = {"et": "sivri, testere kenarlı dişler", "ot": "yaprak biçimli, küçük dişler", "hep": "karışık yapılı dişler"}[t.bes]

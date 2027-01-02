@@ -15,7 +15,7 @@ static func giris(t: Dictionary, b: Dictionary) -> Array:
 			"metin": "%s · yaklaşık %s m · %s kg\n\n%s" % [bes.substr(0, 1).to_upper() + bes.substr(1), str(t.L).replace(".", ","), Oyun._kilo(t.kg), t.kanit],
 			"etiket": "FOSİL KANITI"},
 		{"baslik": "Beslenme: " + Beslenme.AD[t.bes],
-			"metin": Beslenme.NE[t.bes] + "\n\n" + Beslenme.kanit(t)[1],
+			"metin": Beslenme.ne(t) + "\n\n" + Beslenme.kanit(t)[1],
 			"etiket": Beslenme.kanit(t)[0]},
 		{"baslik": "Bu hayat",
 			"metin": hayat,
@@ -44,3 +44,15 @@ static func yok_olus() -> Array:
 static func sonrasi(t: Dictionary) -> Array:
 	return [{"baslik": "Sonrası", "son": "Bitir",
 		"metin": "Dinozorlar bu yıkımdan geçmeyi başardı ve Jura'da yeryüzüne yayıldı. Senin türün %s ise bugün yalnız taşlarda kalan izlerle biliniyor." % t.ad, "etiket": "BİLİMSEL BULGU"}]
+
+static func olgunluk(t: Dictionary, surude: bool) -> Array:
+	var m := "Sürünle geçen mevsimler sana beklemeyi ve birlikte hareket etmeyi öğretti." if surude else "Yalnız geçen mevsimler sana her sesi iki kez dinlemeyi öğretti."
+	return [{"baslik": "Yıllar", "son": "Devam", "metin": m + "\n\nŞimdi kendi toprağın, kendi eşin, kendi yuvan olacak.", "etiket": "OYUN YORUMU"}]
+
+static func kusaklar(t: Dictionary, olan: String) -> Array:
+	return [
+		{"baslik": "Kuşaklar", "son": "Devam",
+			"metin": "Yavrular büyüdü, onların da yavruları oldu. Senin soyun bu ovalarda sayısız mevsim boyunca sürdü."},
+		{"baslik": "Bu senin son torunlarından biri", "son": "Devam",
+			"metin": "Bundan sonra yaşayacağın hayat, o soyun en sonuncularından birinin. Triyas kapanıyor.",
+			"etiket": "OYUN YORUMU · Volkanik dönem yüz binlerce yıl sürdü; tek bir hayvan hepsini görmedi."}]

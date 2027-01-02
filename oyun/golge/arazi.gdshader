@@ -3,12 +3,14 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D yuk : filter_nearest, repeat_disable;
 uniform sampler2D suy : filter_nearest, repeat_disable;
+uniform sampler2D egimler : filter_linear_mipmap, repeat_disable;
 uniform sampler2D kontrol : filter_linear, repeat_disable;
 uniform sampler2DArray renkler : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normaller : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gurultu : filter_linear_mipmap, repeat_enable;
 uniform float olcek[5];
 uniform vec3 bolge_ton = vec3(1.0);
+global uniform float kul;
 
 varying vec3 dp;
 
@@ -28,9 +30,8 @@ void vertex() {
 
 void fragment() {
 	vec2 p = dp.xz;
-	vec2 i = vec2(1.0, 0.0);
-	vec3 N = normalize(vec3(yukseklik(p - i) - yukseklik(p + i), 2.0, yukseklik(p - i.yx) - yukseklik(p + i.yx)));
 	vec2 uv = (p + 512.0) / 1024.0;
+	vec3 N = normalize(texture(egimler, uv).xyz * 2.0 - 1.0);
 	vec4 k = texture(kontrol, uv);
 	float n1 = texture(gurultu, p * 0.011).r;
 	float n2 = texture(gurultu, p * 0.083 + 0.37).r;
@@ -73,7 +74,16 @@ void fragment() {
 		T += e;
 	}
 	c /= T; nt /= T; r /= T; ao /= T;
-	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.78);
+	// burnunun dibindeki toprak: daha sık ikinci katman
+	float yakin = 1.0 - smoothstep(3.0, 14.0, uz);
+	if (yakin > 0.0) {
+		vec2 u = p * 2.3 + 0.17;
+		vec4 x = textureGrad(renkler, vec3(u, 1.0), dx * 2.3, dy * 2.3);
+		vec4 m = textureGrad(normaller, vec3(u, 1.0), dx * 2.3, dy * 2.3);
+		c *= mix(1.0, clamp(dot(x.rgb, vec3(0.3, 0.55, 0.15)) * 7.0, 0.55, 1.6), yakin * 0.55);
+		nt += vec3(m.xy * 2.0 - 1.0, 0.0) * yakin * 0.8;
+	}
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.64);
 	// kuru dal ve yaprak döküntüsü benekleri: düz kızıl yüzey kırılsın
 	float dok = smoothstep(0.50, 0.72, texture(gurultu, p * 0.061 + 0.13).r) * (1.0 - uzak * 0.5);
 	c = mix(c, c * vec3(0.55, 0.62, 0.50), dok * 0.7);
@@ -86,7 +96,8 @@ void fragment() {
 	float sy = texelFetch(suy, ivec2(clamp(p + 512.0, vec2(0.0), vec2(1023.0))), 0).r;
 	float islak = sy > -40.0 ? 1.0 - smoothstep(0.02, 0.55, dp.y - sy + (n2 - 0.5) * 0.35) : 0.0;
 	c *= mix(1.0, 0.45, islak);
-	r = mix(r, 0.42, islak);
+	r = mix(r, 0.55, islak);
+	r = max(r, mix(0.84, 0.55, islak));   // kuru çamur cam gibi parlamaz
 	float alt = sy > -40.0 ? clamp((sy - dp.y) * 0.6, 0.0, 1.0) : 0.0;
 	c = mix(c, c * vec3(0.5, 0.62, 0.45), alt);
 
@@ -98,7 +109,10 @@ void fragment() {
 	c *= mix(0.74, 1.22, smoothstep(0.3, 0.7, leke));
 	c = mix(c, c * vec3(1.18, 1.12, 0.92), smoothstep(0.5, 0.72, nem));
 	ALBEDO = c * mix(1.0, ao, 0.4) * bolge_ton;
-	ROUGHNESS = clamp(r, 0.08, 1.0);
+	// kül örtüsü: düz yerlerde birikir, çukurlarda yamalı
+	float ku = clamp(kul * 1.35 - (1.0 - smoothstep(0.25, 0.75, leke * 0.6 + n2 * 0.4)) * 0.6 - dik * 1.5, 0.0, 0.92) * (1.0 - islak);
+	ALBEDO = mix(ALBEDO, vec3(0.135, 0.115, 0.098) * (0.75 + n2 * 0.5) * mix(1.0, ao, 0.6), ku);
+	ROUGHNESS = clamp(mix(r, 0.97, ku), 0.08, 1.0);
 	SPECULAR = 0.35;
 	AO = mix(1.0, ao, 0.7);
 	AO_LIGHT_AFFECT = 0.25;

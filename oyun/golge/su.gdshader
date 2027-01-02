@@ -17,7 +17,7 @@ void fragment() {
 	vec2 p = dp.xz;
 	vec3 a = texture(dalga, p * 0.11 + vec2(TIME * 0.021, TIME * 0.013)).rgb * 2.0 - 1.0;
 	vec3 b = texture(dalga, p * 0.37 + vec2(-TIME * 0.033, TIME * 0.027)).rgb * 2.0 - 1.0;
-	vec2 e = (a.xy + b.xy * 0.6) * 0.2;
+	vec2 e = (a.xy + b.xy * 0.75) * 0.3;
 	vec3 n = normalize(vec3(e.x, 1.0, e.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 
@@ -33,7 +33,7 @@ void fragment() {
 	}
 	vec3 dip = textureLod(ekran, uv, 0.0).rgb;
 	float yut = 1.0 - exp(-kalin * 1.5);
-	vec3 bulanik = vec3(0.16, 0.105, 0.055);
+	vec3 bulanik = vec3(0.07, 0.062, 0.038);
 	float kiyi = smoothstep(0.0, 0.12, kalin);
 	float kopuk = (1.0 - smoothstep(0.0, 0.09, kalin)) * smoothstep(0.1, 0.5, abs(a.x + b.y));
 
@@ -44,10 +44,10 @@ void fragment() {
 	float el = asin(clamp(r.y, 0.0, 1.0));
 	float az = atan(r.z, r.x);
 	vec3 gr = textureLod(gok, vec2(az / (2.0 * PI) + 0.5, clamp((0.5 - el / PI) * 2048.0 / 1056.0, 0.0, 0.999)), 0.0).rgb;
-	float sil = 0.10 + 0.07 * sin(az * 23.0) * sin(az * 57.0 + 1.7) + 0.035 * sin(az * 173.0);
-	vec3 yan_r = mix(gr, vec3(0.018, 0.03, 0.012), 1.0 - smoothstep(sil - 0.02, sil + 0.015, el));
+	float sil = 0.10 + 0.07 * sin(az * 23.0) * sin(az * 57.0 + 1.7);
+	vec3 yan_r = mix(gr, vec3(0.018, 0.03, 0.012), 1.0 - smoothstep(sil - 0.07, sil + 0.07, el));
 	float fr = 0.03 + 0.97 * pow(1.0 - max(dot(-bak, n), 0.0), 5.0);
-	EMISSION = dip * vec3(0.86, 0.9, 0.82) * (1.0 - yut * 0.92) * (1.0 - fr) + yan_r * fr * 0.9;
+	EMISSION = dip * vec3(0.7, 0.72, 0.62) * (1.0 - yut * 0.92) * (1.0 - fr) + yan_r * fr * 0.9;
 	ROUGHNESS = 0.12;
 	SPECULAR = 0.08;
 	ALPHA = kiyi;

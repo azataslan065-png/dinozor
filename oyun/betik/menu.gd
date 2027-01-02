@@ -72,7 +72,8 @@ func _onizle(id: String) -> void:
 		isik.light_color = i[1]
 		isik.light_energy = i[2]
 		vp.add_child(isik)
-	var model: Node3D = (load("res://model/dino/%s.glb" % id) as PackedScene).instantiate()
+	var ucan: bool = id == "eudimorphodon"
+	var model: Node3D = (load("res://model/%s.glb" % id if ucan else "res://model/dino/%s.glb" % id) as PackedScene).instantiate()
 	var dondur := Node3D.new()
 	vp.add_child(dondur)
 	dondur.add_child(model)
@@ -85,8 +86,9 @@ func _onizle(id: String) -> void:
 	var boy := maxf(kutu.size.z, kutu.size.x)
 	model.position = -Vector3(kutu.get_center().x, kutu.position.y, kutu.get_center().z)
 	var ap: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-	ap.get_animation("Bekle").loop_mode = Animation.LOOP_LINEAR
-	ap.play("Bekle")
+	var hareket := "Kos" if ucan else "Bekle"
+	ap.get_animation(hareket).loop_mode = Animation.LOOP_LINEAR
+	ap.play(hareket)
 	var kam := Camera3D.new()
 	kam.fov = 32
 	vp.add_child(kam)
@@ -187,7 +189,7 @@ func _tur() -> void:
 			if t.bolge != g:
 				continue
 			var d := Button.new()
-			d.text = "%s\n%s · %s m" % [t.ad, Beslenme.AD[t.bes], str(t.L).replace(".", ",")]
+			d.text = "%s\n%s · %s m%s" % [t.ad, Beslenme.AD[t.bes], str(t.L).replace(".", ","), " · UÇAR" if t.get("ucar", false) else ""]
 			for r in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 				d.add_theme_color_override(r, Beslenme.RENK[t.bes].lightened(0.35))
 			d.custom_minimum_size = Vector2(354, 72)
@@ -207,7 +209,7 @@ func _kart() -> void:
 	_yazi(t.ad, 44)
 	_yazi("%s · %s" % [t.yer, t.zaman], 22, Color(0.96, 0.82, 0.56))
 	_yazi("Yaklaşık %s m · %s kg" % [str(t.L).replace(".", ","), Oyun._kilo(t.kg)], 20)
-	_yazi("%s  —  %s" % [{"et": "ETÇİL", "ot": "OTÇUL", "hep": "HEPÇİL"}[t.bes], Beslenme.KISA[t.bes]], 24, Beslenme.RENK[t.bes])
+	_yazi("%s  —  %s" % [{"et": "ETÇİL", "ot": "OTÇUL", "hep": "HEPÇİL"}[t.bes], Beslenme.kisa(t)], 24, Beslenme.RENK[t.bes])
 	_yazi(t.kanit, 19)
 	var l: Label = _v.get_child(_v.get_child_count() - 1)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

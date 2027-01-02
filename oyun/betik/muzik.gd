@@ -10,7 +10,7 @@ var _simdi := ""
 var _sira_k := 0
 var _kesif_t := 0.0
 const ARKA := ["menu", "kesif", "kesif2", "kesif3", "kesif_kul", "yuva"]
-const SEVIYE := {"aclik": -8.0, "susuz": -8.0, "olum_aclik": -4.0, "olum_susuz": -4.0, "olum_avci": -4.0, "yokolus": -3.0, "yokolus_son": -4.0, "kesif_kul": -10.0, "kesif2": -13.0, "kesif3": -12.0, "yuva": -11.0, "pusu": -6.0, "av": -9.0, "bitkin": -8.0, "yas": -5.0, "kurtulus": -5.0, "goc": -5.0, "tanisma": -6.0, "katil": -5.0, "yalniz": -5.0, "menu": -5.0, "kesif": -13.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
+const SEVIYE := {"aclik": -8.0, "susuz": -8.0, "olum_aclik": -4.0, "olum_susuz": -4.0, "olum_avci": -4.0, "yokolus": -3.0, "yokolus_son": -4.0, "kesif_kul": -10.0, "kesif2": -10.0, "kesif3": -12.0, "yuva": -11.0, "pusu": -6.0, "av": -6.0, "bitkin": -6.0, "yas": -5.0, "kurtulus": -5.0, "goc": -5.0, "tanisma": -6.0, "katil": -5.0, "yalniz": -5.0, "menu": -5.0, "kesif": -11.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
 const TEK := ["olum_aclik", "olum_susuz", "olum_avci", "yokolus", "yokolus_son", "cikis", "zaman", "olum", "son", "yas", "kurtulus", "goc", "tanisma", "katil", "yalniz"]
 
 func _ready() -> void:

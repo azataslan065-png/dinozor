@@ -71,6 +71,8 @@ func kur(kayit: Dictionary) -> void:
 	D.add_child(P)
 	var t := Oyun.tur
 	P.en = float(t.en)
+	P.ucar = t.ucar
+	P.ses_kalin = 1.5 if t.ucar else 1.0
 	P.kur(D.A, D.B, t.model, t.ses, float(t.olcek.yavru))
 	P.yur_hizi = float(t.yuru)
 	P.kos_hizi = float(t.kos)
@@ -97,10 +99,13 @@ func kur(kayit: Dictionary) -> void:
 	hud.kokla_basildi.connect(H.kokla)
 	hud.dokunuldu.connect(H.kir)
 	hud.menuye.connect(menuye)
+	hud.goc_istendi.connect(H.goc_sor)
+	H.goc.connect(func(_b: String) -> void: basla.call_deferred(true))
 	hud.yeniden.connect(func() -> void: basla.call_deferred(true))
 	P.oldu.connect(H.olum)
 	D.A.guncel(P.position)
 	D.B.guncel(P.position, true)
+	D.S.guncel(P.position, true)
 	P.adim(0.016)
 	_onceki = P.kamera.global_basis
 

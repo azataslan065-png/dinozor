@@ -90,8 +90,10 @@ func _uret(t: Dictionary, i: int, j: int) -> Array:
 		if u * 255.0 >= izgara[gj * IZ + gi]:
 			continue
 		var bos := false
+		var kck: bool = t.ad in ["kucuk", "dokuntu", "ufak"]
 		for b: Vector3 in bos_alanlar:
-			if (x - b.x) * (x - b.x) + (z - b.y) * (z - b.y) < b.z * b.z:
+			var br := b.z * (0.42 if kck else 1.0)
+			if (x - b.x) * (x - b.x) + (z - b.y) * (z - b.y) < br * br:
 				bos = true
 		if bos:
 			continue

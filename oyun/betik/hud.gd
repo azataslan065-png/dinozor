@@ -6,6 +6,7 @@ signal isir_basildi
 signal kokla_basildi
 signal dokunuldu
 signal menuye
+signal goc_istendi
 signal yeniden
 
 var oyuncu: Oyuncu
@@ -29,6 +30,50 @@ var _bes: Label
 var _ipucu_t: Tween
 var _ipuclari := {}
 var _fare := false
+var _olcum: Label
+var _ol_t := 0.0
+var _ol_kare := 0
+var _ol_en := 0.0
+var _hizli := 0
+
+# kare hızını ölçer; düşükse 3B çözünürlüğü kısar, yer açılınca geri verir
+func _olc(dt: float) -> void:
+	var vp := get_viewport()
+	if not Oyun.ayar.oto:
+		vp.scaling_3d_scale = 1.0
+	if get_tree().paused or dt <= 0.0 or dt > 0.5:
+		_ol_t = 0.0
+		_ol_kare = 0
+		_ol_en = 0.0
+	else:
+		_ol_t += dt
+		_ol_kare += 1
+		_ol_en = maxf(_ol_en, dt)
+	if _ol_t < 2.0:
+		return
+	var fps := _ol_kare / _ol_t
+	if Oyun.ayar.oto:
+		if fps < 27.0:
+			vp.scaling_3d_scale = maxf(0.6, vp.scaling_3d_scale - 0.1)
+			_hizli = 0
+		elif fps > 52.0:
+			_hizli += 1
+			if _hizli >= 3:
+				_hizli = 0
+				vp.scaling_3d_scale = minf(1.0, vp.scaling_3d_scale + 0.05)
+	if Oyun.ayar.olcum:
+		if _olcum == null:
+			_olcum = _etiket(14, HORIZONTAL_ALIGNMENT_LEFT)
+			_olcum.position = Vector2(22, 142)
+		_olcum.text = "%d FPS · en uzun kare %d ms\nçözünürlük %%%d · %d bin üçgen · %d çizim" % [
+			roundi(fps), roundi(_ol_en * 1000.0), roundi(vp.scaling_3d_scale * 100.0),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+	if _olcum:
+		_olcum.visible = Oyun.ayar.olcum
+	_ol_t = 0.0
+	_ol_kare = 0
+	_ol_en = 0.0
 
 func _ready() -> void:
 	layer = 2
@@ -99,12 +144,12 @@ func ipucu_bir(m: String) -> void:
 		_ipuclari[m] = true
 		ipucu(m)
 
-func beslenme(bes: String) -> void:
+func beslenme(bes: String, kisa := "") -> void:
 	if _bes == null:
 		_bes = _etiket(16, HORIZONTAL_ALIGNMENT_CENTER)
 		_bes.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		_bes.offset_top = 46
-	_bes.text = "%s · %s" % [Beslenme.AD[bes], Beslenme.KISA[bes]]
+	_bes.text = "%s · %s" % [Beslenme.AD[bes], kisa if kisa != "" else Beslenme.KISA[bes]]
 	_bes.modulate = Beslenme.RENK[bes].lightened(0.25)
 
 func asama_adi(m: String) -> void:
@@ -139,8 +184,9 @@ func _dugmeler() -> Array:
 	var L := [["dur", Vector2(s.x - 46, 44), 30.0, "II"]]
 	if _dugmeli:
 		L.append(["isir", Vector2(s.x - 112, s.y - 130), 68.0, eylem_adi if eylem_adi != "" else "Isır"])
-		L.append(["kos", Vector2(s.x - 262, s.y - 86), 52.0, "Koş"])
-		L.append(["comel", Vector2(s.x - 92, s.y - 276), 46.0, "Çömel"])
+		var ucar := oyuncu != null and oyuncu.ucar
+		L.append(["kos", Vector2(s.x - 262, s.y - 86), 52.0, "Yüksel" if ucar else "Koş"])
+		L.append(["comel", Vector2(s.x - 92, s.y - 276), 46.0, "Alçal" if ucar else "Çömel"])
 		L.append(["kokla", Vector2(s.x - 226, s.y - 214), 44.0, "Kokla"])
 	return L
 
@@ -180,7 +226,8 @@ func _ciz() -> void:
 	_kat.draw_rect(Rect2(82, 121, 150, 5), Color(0, 0, 0, 0.45))
 	_kat.draw_rect(Rect2(82, 121, 150 * _buyume, 5), Color(0.95, 0.88, 0.65))
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_olc(dt)
 	_kat.queue_redraw()
 	if oyuncu:
 		var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
@@ -189,6 +236,9 @@ func _process(_dt: float) -> void:
 		if Input.is_physical_key_pressed(KEY_W): k.y -= 1
 		if Input.is_physical_key_pressed(KEY_S): k.y += 1
 		oyuncu.girdi = girdi if _joy_id != -1 else (k if k != Vector2.ZERO else girdi)
+		if oyuncu.ucar:
+			oyuncu.yukselt = _basili.values().has("kos") or Input.is_physical_key_pressed(KEY_SHIFT)
+			oyuncu.alcalt = _basili.values().has("comel") or Input.is_physical_key_pressed(KEY_C)
 
 func _bas(id: int, p: Vector2) -> void:
 	if _pencere:
@@ -208,10 +258,12 @@ func _bas(id: int, p: Vector2) -> void:
 					kokla_basildi.emit()
 				"kos":
 					Muzik.ui("dokun", 1.3)
-					oyuncu.kosuyor = not oyuncu.kosuyor
+					if not oyuncu.ucar:
+						oyuncu.kosuyor = not oyuncu.kosuyor
 				"comel":
 					Muzik.ui("comel")
-					oyuncu.comeldi = not oyuncu.comeldi
+					if not oyuncu.ucar:
+						oyuncu.comeldi = not oyuncu.comeldi
 			return
 	if not _dugmeli:
 		dokunuldu.emit()
@@ -260,7 +312,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		match e.physical_keycode:
 			KEY_E, KEY_SPACE: isir_basildi.emit()
 			KEY_Q: kokla_basildi.emit()
-			KEY_C: oyuncu.comeldi = not oyuncu.comeldi
+			KEY_C: oyuncu.comeldi = not oyuncu.comeldi and not oyuncu.ucar
 			KEY_SHIFT: oyuncu.kosuyor = not oyuncu.kosuyor
 			KEY_ESCAPE: duraklat()
 
@@ -350,14 +402,26 @@ func secim_sor(soru: String, secenekler: Array, sonra: Callable) -> void:
 			sonra.call(i))
 
 func duraklat() -> void:
+	if not get_tree().get_nodes_in_group("uzay").is_empty():
+		return
 	if _pencere:
 		return
 	get_tree().paused = true
-	var v := _pencere_ac("Duraklatıldı")
+	var ust := _pencere_ac("Duraklatıldı")
+	var v := GridContainer.new()
+	v.columns = 2
+	v.add_theme_constant_override("h_separation", 16)
+	v.add_theme_constant_override("v_separation", 14)
+	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ust.add_child(v)
 	_dugme(v, "Devam et", func() -> void:
 		get_tree().paused = false
 		pencere_kapat())
 	_dugme(v, "Bilgiler: fosil mi, yorum mu?", bilgiler)
+	_dugme(v, "Başka diyara göç et", func() -> void:
+		get_tree().paused = false
+		pencere_kapat()
+		goc_istendi.emit())
 	_dugme(v, "Hareket bulanıklığı: %s" % ("açık" if Oyun.ayar.bulaniklik else "kapalı"), func() -> void:
 		Oyun.ayar.bulaniklik = not Oyun.ayar.bulaniklik
 		Oyun.ayar_kaydet()
@@ -368,6 +432,12 @@ func duraklat() -> void:
 		Oyun.ayar_kaydet()
 		pencere_kapat()
 		duraklat())
+	for c: Array in [["Akıcılık için otomatik çözünürlük", "oto"], ["Ölçüm göstergesi", "olcum"]]:
+		_dugme(v, "%s: %s" % [c[0], "açık" if Oyun.ayar[c[1]] else "kapalı"], func() -> void:
+			Oyun.ayar[c[1]] = not Oyun.ayar[c[1]]
+			Oyun.ayar_kaydet()
+			pencere_kapat()
+			duraklat())
 	for c: Array in [["Arka plan müziği", "arka"], ["Sahne müzikleri", "muzik"]]:
 		_dugme(v, "%s: %s" % [c[0], "açık" if float(Oyun.ayar[c[1]]) > 0.1 else "kapalı"], func() -> void:
 			Oyun.ayar[c[1]] = 0.0 if float(Oyun.ayar[c[1]]) > 0.1 else 0.8

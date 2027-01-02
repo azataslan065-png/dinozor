@@ -11,6 +11,7 @@ var _kova := 0.0
 var _vurus := 0.0
 var gizli: Callable            # hedefin gizlenme çarpanı (0..1)
 var uyku := false              # hikâye sırasında saldırmaz
+var hasar := 45.0
 signal yakaladi(hasar: float)
 signal gordu
 
@@ -61,11 +62,11 @@ func yonet(dt: float) -> void:
 		"kova":
 			_kova += dt
 			yurut(atan2(h.x - p.x, h.y - p.y), kos_hizi if not mesgul() else 0.5, dt, 2.2)
-			if uz < 1.6 * olcek * en + 0.35 + (hedef.olcek * hedef.en) * 0.6 and _vurus <= 0.0 and not hedef.olu:
+			if uz < 1.6 * olcek * en + 0.35 + (hedef.olcek * hedef.en) * 0.6 and _vurus <= 0.0 and not hedef.olu and hedef.yukseklik < 0.9:
 				_vurus = 2.2
 				eylem("Saldir", 1.0, 1.8)
 				seslen("saldiri", 0.72)
-				yakaladi.emit(45.0)
+				yakaladi.emit(hasar)
 			if _kova > 14.0 or hedef.olu or (uz > 12.0 and fark < 0.35) or uz > 45.0:
 				durum = "gez"
 				_nokta = ev

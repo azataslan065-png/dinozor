@@ -4,6 +4,7 @@ render_mode cull_back;
 uniform sampler2D renk : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap;
 
+global uniform float kul;
 varying float ton;
 
 void vertex() {
@@ -20,6 +21,7 @@ void fragment() {
 	ALBEDO = mix(a, vec3(l) * vec3(1.1, 0.95, 0.8), 0.25) * COLOR.rgb * 2.0 * mix(0.8, 1.15, ton);
 	NORMAL_MAP = texture(nrm, UV * vec2(1.0, 0.8)).rgb;
 	NORMAL_MAP_DEPTH = 1.4;
+	ALBEDO = mix(ALBEDO, vec3(0.15, 0.14, 0.13), kul * 0.5);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.2;
 }

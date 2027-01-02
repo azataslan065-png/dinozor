@@ -12,6 +12,7 @@ var su := PackedFloat32Array()
 var nehir: Array = []
 var gol: Array = []
 var mal: ShaderMaterial
+var golge_mal: ShaderMaterial   # hayvanların temas gölgesi (araziye oturur)
 var _agler: Array[ArrayMesh] = []
 var _parcalar: Array[MeshInstance3D] = []
 var _lod := PackedInt32Array()
@@ -33,6 +34,11 @@ func kur(dizin: String, olcekler: Array) -> void:
 	mal.set_shader_parameter("renkler", load("res://doku/zemin_renk.png"))
 	mal.set_shader_parameter("normaller", load("res://doku/zemin_normal.png"))
 	mal.set_shader_parameter("olcek", PackedFloat32Array(olcekler))
+	golge_mal = ShaderMaterial.new()
+	golge_mal.shader = load("res://golge/temas.gdshader")
+	golge_mal.set_shader_parameter("yuk", ht)
+	golge_mal.render_priority = -2
+	mal.set_shader_parameter("egimler", _egim_dokusu())
 	var nt := NoiseTexture2D.new()
 	nt.seamless = true
 	nt.width = 512
@@ -54,6 +60,26 @@ func kur(dizin: String, olcekler: Array) -> void:
 			add_child(m)
 			_parcalar.append(m)
 			_lod.append(3)
+
+# zemin normalleri doku olarak: doğrusal süzülür, dik yamaçta 1 m'lik kare basamaklar görünmez
+func _egim_dokusu() -> ImageTexture:
+	var b := PackedByteArray()
+	b.resize(N * N * 3)
+	for j in N:
+		var ust := maxi(j - 1, 0) * N
+		var alt := mini(j + 1, N - 1) * N
+		var sira := j * N
+		for i in N:
+			var x := h[sira + maxi(i - 1, 0)] - h[sira + mini(i + 1, N - 1)]
+			var z := h[ust + i] - h[alt + i]
+			var u := 1.0 / sqrt(x * x + z * z + 4.0)
+			var o := (sira + i) * 3
+			b[o] = int(x * u * 127.5 + 128.0)
+			b[o + 1] = int(2.0 * u * 127.5 + 128.0)
+			b[o + 2] = int(z * u * 127.5 + 128.0)
+	var im := Image.create_from_data(N, N, false, Image.FORMAT_RGB8, b)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 
 func _izgara(adim: int) -> ArrayMesh:
 	var n := PARCA / adim

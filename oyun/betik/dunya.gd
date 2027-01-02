@@ -4,6 +4,7 @@ extends Node3D
 
 var A: Arazi
 var B: Bitkiler
+var S: Serpinti
 var cevre: Environment
 var gunes: DirectionalLight3D
 var gok_mal: ShaderMaterial
@@ -30,6 +31,9 @@ func kur(donem: Dictionary) -> void:
 	B.kur(A, donem.bitkiler, donem.harita)
 	A.yuva_k = clampf(sqrt(float(Oyun.tur.en)), 0.75, 1.9)
 	_yuva_kur()
+	S = Serpinti.new()
+	add_child(S)
+	S.kur(A, int(Oyun.ayar.kalite))
 	# yuvaya ağaç altında okunur kalsın diye yumuşak dolgu ışığı
 	var dolgu := OmniLight3D.new()
 	dolgu.light_color = Color(1.0, 0.86, 0.68)
@@ -250,7 +254,7 @@ func _yuva_kur() -> void:
 		var h := pow(maxf(tepe, 0.0), 1.3) * (0.17 + gur.get_noise_2d(cos(a) * 1.3, sin(a) * 1.3) * 0.08) + gur.get_noise_2d(x * 2.5, z * 2.5) * 0.025 * tepe
 		h = maxf(h, 0.009 + gur.get_noise_2d(x * 6.0, z * 6.0) * 0.012) if j < K - 1 else h
 		h *= by
-		var golge := lerpf(0.42, 1.25, smoothstep(0.15, 0.68, t))
+		var golge := lerpf(0.7, 1.35, smoothstep(0.15, 0.68, t))
 		var benek := 0.88 + gur.get_noise_2d(x * 9.0, z * 9.0) * 0.35
 		var saydam := 1.0 - smoothstep(0.82, 1.0, t + gur.get_noise_2d(x * 5.0, z * 5.0) * 0.16) if j < K else 0.0
 		st.set_color(Color(golge * benek, golge * benek, golge * benek, saydam))
@@ -284,14 +288,14 @@ func _yuva_kur() -> void:
 	h.mesh = st.commit()
 	add_child(h)
 	var cubuk := CylinderMesh.new()
-	cubuk.top_radius = 0.0025
-	cubuk.bottom_radius = 0.005
-	cubuk.height = 0.15
+	cubuk.top_radius = 0.005
+	cubuk.bottom_radius = 0.009
+	cubuk.height = 0.17
 	cubuk.radial_segments = 5
 	cubuk.rings = 1
 	var cm := StandardMaterial3D.new()
 	cm.albedo_texture = load("res://doku/kabuk_a.png")
-	cm.albedo_color = Color(1.0, 0.84, 0.64)
+	cm.albedo_color = Color(0.62, 0.52, 0.42)
 	cm.roughness = 0.95
 	cubuk.material = cm
 	var yaprak := QuadMesh.new()
@@ -299,14 +303,14 @@ func _yuva_kur() -> void:
 	yaprak.orientation = PlaneMesh.FACE_Y
 	var ym := StandardMaterial3D.new()
 	ym.albedo_texture = load("res://doku/yaprak.png")
-	ym.albedo_color = Color(1.5, 0.92, 0.55)
+	ym.albedo_color = Color(0.55, 0.42, 0.3)
 	ym.uv1_scale = Vector3(0.25, 0.5, 1)
 	ym.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	ym.alpha_scissor_threshold = 0.4
 	ym.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ym.roughness = 0.9
 	yaprak.material = ym
-	for tip: Array in [[cubuk, 130, true, 0.82, 0.17], [yaprak, 260, false, 0.82, 0.17], [yaprak, 70, false, 0.2, 0.16], [cubuk, 30, true, 0.3, 0.2]]:
+	for tip: Array in [[cubuk, 170, true, 0.84, 0.09], [yaprak, 120, false, 0.82, 0.12], [yaprak, 60, false, 0.2, 0.16], [cubuk, 24, true, 0.3, 0.2]]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = tip[0]
@@ -331,6 +335,7 @@ func _yuva_kur() -> void:
 func guncel(k: Vector3, dt: float) -> void:
 	A.guncel(k)
 	B.guncel(k)
+	S.guncel(k)
 	RenderingServer.global_shader_parameter_set("oyuncu_yeri", k)
 	var su := 99.0
 	for i in 12:
