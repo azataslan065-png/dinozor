@@ -442,7 +442,7 @@ func _yavru(dt: float) -> void:
 	P.boyutla(move_toward(P.olcek, lerpf(a.olcek, a.olcek_son, oran), dt * 0.02))
 	hud.buyume(oran * 0.75 + (0.25 if adimi >= 3 else 0.0))
 	if t > 9.0:
-		_bir("bocek", "Yakında taze eğrelti sürgünleri var. Dene." if ot else "Eğreltilerin arasında bir şey kıpırdıyor. Yenecek bir şey mi?")
+		_bir("bocek", "Açık yeşil parlayan taze sürgünler yenir. Yanına git, dene." if ot else "Eğreltilerin arasında bir şey kıpırdıyor. Yenecek bir şey mi?")
 		hud.ipucu_bir("Kokla düğmesi çevredeki av ve suyun izini gösterir")
 	# ilk baskın
 	if adimi == 0 and (avlar >= 2 or t > 100.0):
@@ -501,6 +501,8 @@ func _genc(dt: float) -> void:
 	P.boyutla(move_toward(P.olcek, lerpf(a.olcek, a.olcek_son, oran), dt * 0.02))
 	hud.buyume(oran * 0.6 + (0.4 if adimi >= 4 else (0.2 if adimi >= 2 else 0.0)))
 	var uzak := Vector2(P.position.x - D.yuva.x, P.position.z - D.yuva.z).length()
+	if ot and t > 20.0 and avlar < 2:
+		_bir("filiz", "Açık yeşil parlayan sürgünlerden beslen; büyümen için gerekli. Bulamazsan kokla.")
 	if t > 8.0:
 		_bir("cagri", "Uzaktan tanıdık çağrılar geliyor: senin türün. Kokla, yönünü bul.")
 	if uzak > 35.0:
@@ -775,6 +777,18 @@ func _filiz(boy: float) -> Node3D:
 	var s: Node3D = (load("res://model/fern_02.glb") as PackedScene).instantiate()
 	s.scale = Vector3.ONE * boy
 	kok.add_child(s)
+	# yenebilen taze sürgün süs bitkisinden ayırt edilsin: açık yeşil, hafif nabız
+	var isik := StandardMaterial3D.new()
+	isik.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	isik.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	isik.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	isik.albedo_color = Color(0.45, 0.8, 0.16, 0.22)
+	isik.albedo_texture = null
+	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		m.material_overlay = isik
+	var tw := kok.create_tween().set_loops()
+	tw.tween_property(isik, "albedo_color:a", 0.05, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(isik, "albedo_color:a", 0.24, 0.9).set_trans(Tween.TRANS_SINE)
 	return kok
 
 func _bocek() -> Node3D:
