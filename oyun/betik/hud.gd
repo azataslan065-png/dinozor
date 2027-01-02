@@ -25,6 +25,7 @@ var _basili := {}
 var _dugmeli := true
 var _buyume := 0.0
 var _yazi_t: Tween
+var _bes: Label
 var _ipucu_t: Tween
 var _ipuclari := {}
 var _fare := false
@@ -95,6 +96,14 @@ func ipucu_bir(m: String) -> void:
 	if not _ipuclari.has(m):
 		_ipuclari[m] = true
 		ipucu(m)
+
+func beslenme(bes: String) -> void:
+	if _bes == null:
+		_bes = _etiket(16, HORIZONTAL_ALIGNMENT_CENTER)
+		_bes.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_bes.offset_top = 46
+	_bes.text = "%s · %s" % [Beslenme.AD[bes], Beslenme.KISA[bes]]
+	_bes.modulate = Beslenme.RENK[bes].lightened(0.25)
 
 func asama_adi(m: String) -> void:
 	_asama.text = m
@@ -308,6 +317,25 @@ func _dugme(v: Container, m: String, is_: Callable) -> void:
 		is_.call())
 	v.add_child(b)
 
+func hikaye(kartlar: Array, sonra: Callable, sira := 0) -> void:
+	get_tree().paused = true
+	var k: Dictionary = kartlar[sira]
+	var v := _pencere_ac(k.baslik)
+	(_pencere as ColorRect).color = Color(0.03, 0.02, 0.01, 0.8)
+	v.custom_minimum_size.x = 900
+	_metin(v, k.metin, 24)
+	if k.has("etiket"):
+		_metin(v, k.etiket, 16)
+		v.get_child(v.get_child_count() - 1).add_theme_color_override("font_color", Color(0.9, 0.72, 0.42))
+	_dugme(v, "Devam" if sira < kartlar.size() - 1 else k.get("son", "Yaşamaya başla"), func() -> void:
+		pencere_kapat()
+		if sira < kartlar.size() - 1:
+			hikaye(kartlar, sonra, sira + 1)
+		else:
+			get_tree().paused = false
+			if sonra.is_valid():
+				sonra.call())
+
 func secim_sor(soru: String, secenekler: Array, sonra: Callable) -> void:
 	get_tree().paused = true
 	Muzik.ui("ac")
@@ -373,9 +401,11 @@ func bilgiler() -> void:
 		pencere_kapat()
 		duraklat())
 
-func ozet(baslik: String, metin: String, tekrar: bool) -> void:
+func ozet(baslik: String, metin: String, tekrar: bool, cag_sonu := Callable()) -> void:
 	var v := _pencere_ac(baslik)
 	_metin(v, metin, 22)
 	if tekrar:
 		_dugme(v, "Bu aşamayı yeniden yaşa", func() -> void: yeniden.emit())
+	if cag_sonu.is_valid():
+		_dugme(v, "Triyas'ın sonunu gör", cag_sonu)
 	_dugme(v, "Ana menü", func() -> void: menuye.emit())

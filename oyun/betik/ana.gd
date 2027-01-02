@@ -70,6 +70,7 @@ func kur(kayit: Dictionary) -> void:
 	P = Oyuncu.new()
 	D.add_child(P)
 	var t := Oyun.tur
+	P.en = float(t.en)
 	P.kur(D.A, D.B, t.model, t.ses, float(t.olcek.yavru))
 	P.yur_hizi = float(t.yuru)
 	P.kos_hizi = float(t.kos)

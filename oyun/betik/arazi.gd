@@ -18,8 +18,8 @@ var _lod := PackedInt32Array()
 var _son := Vector3(1e9, 0, 0)
 
 func kur(dizin: String, olcekler: Array) -> void:
-	h = FileAccess.get_file_as_bytes(dizin + "yukseklik.bin").to_float32_array()
-	su = FileAccess.get_file_as_bytes(dizin + "su.bin").to_float32_array()
+	h = _oku16(dizin + "yukseklik.bin")
+	su = _oku16(dizin + "su.bin")
 	var b := Oyun.oku(dizin + "bilgi.json")
 	nehir = b.nehir
 	gol = b.gol
@@ -116,16 +116,17 @@ func _ornek(a: PackedFloat32Array, x: float, z: float) -> float:
 	return a[o + N + 1] + (a[o + N] - a[o + N + 1]) * (1.0 - f) + (a[o + 1] - a[o + N + 1]) * (1.0 - g)
 
 var yuva_p := Vector2(INF, INF)
+var yuva_k := 1.0
 
 func y(x: float, z: float) -> float:
 	return _zemin_y(x, z) + _tumsek(x, z)
 
 func _tumsek(x: float, z: float) -> float:
 	# yuva halkasının yüksekliği: hayvanlar toprağın içine gömülmesin
-	var t := (Vector2(x, z).distance_to(yuva_p) - 0.38) / 0.85
+	var t := (Vector2(x, z).distance_to(yuva_p) / yuva_k - 0.38) / 0.85
 	if t <= 0.0 or t >= 1.0:
 		return 0.0
-	return pow(maxf(sin(clampf(t * 1.15, 0.0, 1.0) * PI), 0.0), 1.3) * 0.1
+	return pow(maxf(sin(clampf(t * 1.15, 0.0, 1.0) * PI), 0.0), 1.3) * 0.1 * yuva_k
 
 func _zemin_y(x: float, z: float) -> float:
 	return _ornek(h, x, z)
@@ -140,3 +141,17 @@ func derinlik(x: float, z: float) -> float:
 
 func normal(x: float, z: float, e := 0.6) -> Vector3:
 	return Vector3(y(x - e, z) - y(x + e, z), 2.0 * e, y(x, z - e) - y(x, z + e)).normalized()
+
+# 1024 sütunlu harita: satır içi fark kodlu int16, 1/64 m
+static func _oku16(yol: String) -> PackedFloat32Array:
+	var b := FileAccess.get_file_as_bytes(yol)
+	var n := b.size() / 2
+	var c := PackedFloat32Array()
+	c.resize(n)
+	var t := 0
+	for i in n:
+		if i % 1024 == 0:
+			t = 0
+		t += b.decode_s16(i * 2)
+		c[i] = t / 64.0
+	return c

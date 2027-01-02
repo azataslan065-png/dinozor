@@ -88,11 +88,62 @@ func _donem() -> void:
 
 func _tur() -> void:
 	_bos()
-	_yazi("Bir tür seç", 34)
-	_yazi("Seçimin bu hayat boyunca değişmez.", 18)
-	_dugme("Coelophysis · küçük, hızlı avcı", _hayat)
-	_dugme("Plateosaurus · yakında", func() -> void: pass, false)
+	_yazi("Kim olarak doğacaksın?", 34)
+	var turler: Dictionary = Oyun.oku("res://veri/turler.json")
+	var bolgeler: Dictionary = Oyun.oku("res://veri/bolge.json")
+	_yazi("%d tür · seçimin bu hayat boyunca değişmez" % turler.size(), 18)
+	var kay := ScrollContainer.new()
+	kay.custom_minimum_size = Vector2(1100, 430)
+	kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	kay.scroll_deadzone = 12
+	_v.add_child(kay)
+	var ic := VBoxContainer.new()
+	ic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ic.add_theme_constant_override("separation", 10)
+	kay.add_child(ic)
+	for g: String in bolgeler:
+		var l := Label.new()
+		l.text = bolgeler[g].ad
+		l.add_theme_font_size_override("font_size", 24)
+		l.add_theme_color_override("font_color", Color(0.96, 0.82, 0.56))
+		ic.add_child(l)
+		var iz := GridContainer.new()
+		iz.columns = 3
+		iz.add_theme_constant_override("h_separation", 10)
+		iz.add_theme_constant_override("v_separation", 10)
+		ic.add_child(iz)
+		for id: String in turler:
+			var t: Dictionary = turler[id]
+			if t.bolge != g:
+				continue
+			var d := Button.new()
+			d.text = "%s\n%s · %s m" % [t.ad, Beslenme.AD[t.bes], str(t.L).replace(".", ",")]
+			for r in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				d.add_theme_color_override(r, Beslenme.RENK[t.bes].lightened(0.35))
+			d.custom_minimum_size = Vector2(354, 72)
+			d.add_theme_font_size_override("font_size", 19)
+			d.mouse_filter = Control.MOUSE_FILTER_PASS
+			d.pressed.connect(func() -> void:
+				Muzik.ui("onay")
+				Oyun.tur_id = id
+				_kart())
+			iz.add_child(d)
 	_dugme("‹ Geri", _donem)
+
+func _kart() -> void:
+	_bos()
+	var t: Dictionary = Oyun.oku("res://veri/turler.json")[Oyun.tur_id]
+	_yazi(t.ad, 44)
+	_yazi("%s · %s" % [t.yer, t.zaman], 22, Color(0.96, 0.82, 0.56))
+	_yazi("Yaklaşık %s m · %s kg" % [str(t.L).replace(".", ","), Oyun._kilo(t.kg)], 20)
+	_yazi("%s  —  %s" % [{"et": "ETÇİL", "ot": "OTÇUL", "hep": "HEPÇİL"}[t.bes], Beslenme.KISA[t.bes]], 24, Beslenme.RENK[t.bes])
+	_yazi(t.kanit, 19)
+	var l: Label = _v.get_child(_v.get_child_count() - 1)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 900
+	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_dugme("Bu türle yaşa", _hayat)
+	_dugme("‹ Geri", _tur)
 
 func _hayat() -> void:
 	_bos()
@@ -105,7 +156,7 @@ func _hayat() -> void:
 		Oyun.tek_hayat = true
 		Oyun.kayit_sil()
 		basla.emit(false))
-	_dugme("‹ Geri", _tur)
+	_dugme("‹ Geri", _kart)
 
 func yukleniyor() -> void:
 	_bos()

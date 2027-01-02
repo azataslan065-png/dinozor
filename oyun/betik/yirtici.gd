@@ -61,7 +61,7 @@ func yonet(dt: float) -> void:
 		"kova":
 			_kova += dt
 			yurut(atan2(h.x - p.x, h.y - p.y), kos_hizi if not mesgul() else 0.5, dt, 2.2)
-			if uz < 1.9 * olcek + 0.35 and _vurus <= 0.0 and not hedef.olu:
+			if uz < 1.6 * olcek * en + 0.35 + (hedef.olcek * hedef.en) * 0.6 and _vurus <= 0.0 and not hedef.olu:
 				_vurus = 2.2
 				eylem("Saldir", 1.0, 1.8)
 				seslen("saldiri", 0.72)

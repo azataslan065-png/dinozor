@@ -9,9 +9,9 @@ var _sira := 0
 var _simdi := ""
 var _sira_k := 0
 var _kesif_t := 0.0
-const ARKA := ["menu", "kesif", "kesif2", "kesif3", "yuva"]
-const SEVIYE := {"kesif2": -13.0, "kesif3": -12.0, "yuva": -11.0, "pusu": -6.0, "av": -9.0, "bitkin": -8.0, "yas": -5.0, "kurtulus": -5.0, "goc": -5.0, "tanisma": -6.0, "katil": -5.0, "yalniz": -5.0, "menu": -5.0, "kesif": -13.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
-const TEK := ["cikis", "zaman", "olum", "son", "yas", "kurtulus", "goc", "tanisma", "katil", "yalniz"]
+const ARKA := ["menu", "kesif", "kesif2", "kesif3", "kesif_kul", "yuva"]
+const SEVIYE := {"aclik": -8.0, "susuz": -8.0, "olum_aclik": -4.0, "olum_susuz": -4.0, "olum_avci": -4.0, "yokolus": -3.0, "yokolus_son": -4.0, "kesif_kul": -10.0, "kesif2": -13.0, "kesif3": -12.0, "yuva": -11.0, "pusu": -6.0, "av": -9.0, "bitkin": -8.0, "yas": -5.0, "kurtulus": -5.0, "goc": -5.0, "tanisma": -6.0, "katil": -5.0, "yalniz": -5.0, "menu": -5.0, "kesif": -13.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
+const TEK := ["olum_aclik", "olum_susuz", "olum_avci", "yokolus", "yokolus_son", "cikis", "zaman", "olum", "son", "yas", "kurtulus", "goc", "tanisma", "katil", "yalniz"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,7 +50,8 @@ func cal(ad: String, gecis := 2.5) -> void:
 			return
 		_kesif_t = 0.0
 		_sira_k += 1
-		ad = ["kesif", "kesif2", "kesif3"][_sira_k % 3]
+		var kul: bool = Oyun.donem.get("bolge", {}).get("ad", "") == "Yarılan Kıta"
+		ad = (["kesif_kul", "kesif", "kesif_kul"] if kul else ["kesif", "kesif2", "kesif3"])[_sira_k % 3]
 	if ad == _simdi:
 		return
 	_simdi = ad

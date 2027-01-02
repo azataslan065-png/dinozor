@@ -18,14 +18,17 @@ func kur(donem: Dictionary) -> void:
 	A = Arazi.new()
 	add_child(A)
 	A.kur(donem.harita, donem.zemin.olcek)
+	var ton: Array = donem.bolge.ton
+	A.mal.set_shader_parameter("bolge_ton", Vector3(ton[0], ton[1], ton[2]))
 	_yer_sec()
 	_isik_kur()
 	_su_kur()
 	B = Bitkiler.new()
 	B.kalite = int(Oyun.ayar.kalite)
 	add_child(B)
-	B.bos_alanlar = [Vector3(yuva.x, yuva.z, 4.5)]
+	B.bos_alanlar = [Vector3(yuva.x, yuva.z, 3.0 + 1.5 * maxf(1.0, float(Oyun.tur.en)))]
 	B.kur(A, donem.bitkiler, donem.harita)
+	A.yuva_k = clampf(sqrt(float(Oyun.tur.en)), 0.75, 1.9)
 	_yuva_kur()
 	# yuvaya ağaç altında okunur kalsın diye yumuşak dolgu ışığı
 	var dolgu := OmniLight3D.new()
@@ -150,14 +153,21 @@ func hava(ad: String) -> void:
 	var el: float = PI * 0.5 - j.gunes[1] * PI
 	var d := Vector3(cos(az) * cos(el), sin(el), sin(az) * cos(el))
 	gunes.look_at_from_position(d * 10.0, Vector3.ZERO, Vector3.UP)
-	var ikindi := ad == "ikindi"
-	gunes.light_color = Color(1.0, 0.83, 0.62) if ikindi else Color(1.0, 0.95, 0.86)
-	gunes.light_energy = 2.0 if ikindi else 1.9
-	gok_mal.set_shader_parameter("ufuk", Color(0.77, 0.66, 0.55) if ikindi else Color(0.66, 0.72, 0.78))
+	# [güneş rengi, güneş gücü, ufuk, sis rengi, sis yoğunluğu]
+	var H: Dictionary = {
+		"gunduz": [Color(1.0, 0.95, 0.86), 1.9, Color(0.66, 0.72, 0.78), Color(0.58, 0.66, 0.76), 0.0022],
+		"ikindi": [Color(1.0, 0.83, 0.62), 2.0, Color(0.77, 0.66, 0.55), Color(0.70, 0.55, 0.43), 0.0036],
+		"aksam": [Color(1.0, 0.76, 0.56), 2.3, Color(0.74, 0.58, 0.48), Color(0.64, 0.48, 0.42), 0.0034],
+		"sisli": [Color(0.95, 0.94, 0.9), 1.3, Color(0.70, 0.73, 0.74), Color(0.66, 0.70, 0.71), 0.0075],
+		"kul": [Color(1.0, 0.7, 0.48), 1.9, Color(0.55, 0.44, 0.36), Color(0.46, 0.36, 0.30), 0.0065]}
+	var v: Array = H[ad]
+	gunes.light_color = v[0]
+	gunes.light_energy = v[1]
+	gok_mal.set_shader_parameter("ufuk", v[2])
 	cevre.ambient_light_energy = 1.0
-	cevre.tonemap_exposure = 0.95
-	cevre.fog_light_color = Color(0.70, 0.55, 0.43) if ikindi else Color(0.58, 0.66, 0.76)
-	cevre.fog_density = 0.0036 if ikindi else 0.0022
+	cevre.tonemap_exposure = 1.38 if ad == "kul" else (1.22 if ad == "aksam" else 0.95)
+	cevre.fog_light_color = v[3]
+	cevre.fog_density = v[4]
 
 func _su_kur() -> void:
 	var mal := ShaderMaterial.new()
@@ -227,14 +237,19 @@ func _yuva_kur() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const M := 72
 	const K := 14
+	var by := A.yuva_k
 	var nokta := func(i: int, j: int) -> void:
 		var a := (i % M) * TAU / M
 		var t := float(j) / K
-		var u := 0.38 + t * 0.85
+		var u := t * 1.23 * by
+		if j == K:
+			u *= 1.0 + gur.get_noise_2d(cos(a) * 2.2, sin(a) * 2.2) * 0.22
 		var x := yuva.x + cos(a) * u
 		var z := yuva.z + sin(a) * u
-		var tepe := sin(clampf(t * 1.15, 0.0, 1.0) * PI)
+		var tepe := sin(clampf((t * 1.23 - 0.38) / 0.85 * 1.15, 0.0, 1.0) * PI)
 		var h := pow(maxf(tepe, 0.0), 1.3) * (0.11 + gur.get_noise_2d(cos(a) * 1.3, sin(a) * 1.3) * 0.05) + gur.get_noise_2d(x * 2.5, z * 2.5) * 0.025 * tepe
+		h = maxf(h, 0.009 + gur.get_noise_2d(x * 6.0, z * 6.0) * 0.012) if j < K - 1 else h
+		h *= by
 		st.set_uv(Vector2(x, z) * 0.9)
 		st.add_vertex(Vector3(x, A.y(x, z) + h - (0.03 if j == 0 or j == K else 0.0), z))
 	for j in K:
@@ -278,24 +293,24 @@ func _yuva_kur() -> void:
 	yaprak.orientation = PlaneMesh.FACE_Y
 	var ym := StandardMaterial3D.new()
 	ym.albedo_texture = load("res://doku/yaprak.png")
-	ym.albedo_color = Color(1.9, 1.15, 0.5)
+	ym.albedo_color = Color(1.25, 0.95, 0.55)
 	ym.uv1_scale = Vector3(0.25, 0.5, 1)
 	ym.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	ym.alpha_scissor_threshold = 0.4
 	ym.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ym.roughness = 0.9
 	yaprak.material = ym
-	for tip: Array in [[cubuk, 130, true], [yaprak, 260, false]]:
+	for tip: Array in [[cubuk, 130, true, 0.82, 0.17], [yaprak, 260, false, 0.82, 0.17], [yaprak, 70, false, 0.2, 0.16], [cubuk, 30, true, 0.3, 0.2]]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = tip[0]
 		mm.instance_count = tip[1]
 		for i in int(tip[1]):
 			var a := r.randf() * TAU
-			var u := 0.82 + r.randfn(0.0, 0.17)
+			var u := absf(float(tip[3]) + r.randfn(0.0, float(tip[4]))) * by
 			var x := yuva.x + cos(a) * u
 			var z := yuva.z + sin(a) * u
-			var yk := maxf(0.0, 0.11 - absf(u - 0.8) * 0.3)
+			var yk := maxf(0.0, 0.11 - absf(u / by - 0.8) * 0.3) * by
 			var b := Basis(Vector3.UP, r.randf() * TAU)
 			if tip[2]:
 				b = b * Basis(Vector3.RIGHT, PI * 0.5 + r.randf_range(-0.2, 0.2))

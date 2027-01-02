@@ -40,7 +40,7 @@ func adim(dt: float) -> void:
 	var v := 0.0
 	var hedef := yon
 	if g.length() > 0.08 and not donuk:
-		hedef = aci + atan2(-g.x, -g.y)
+		hedef = aci + atan2(g.x, g.y)
 		var tam := kos_hizi * sqrt(s) if (kosuyor and enerji > 2.0 and not comeldi) else yur_hizi * sqrt(s) * (1.7 if not comeldi else 0.75)
 		v = tam * g.length()
 		if comeldi:
@@ -73,16 +73,19 @@ func hasar(m: float, neden: String) -> void:
 		ol()
 		oldu.emit(neden)
 
+var acilis := 0.0      # doğum anında kamera geri çekilir
+
 func _kalinlik() -> float:
-	return clampf(1.55 - olcek * 0.6, 0.9, 1.5)
+	return clampf(1.35 - olcek * 0.4, 0.95, 1.35)
 
 func _kamera(dt: float) -> void:
 	_elle -= dt
 	if _elle <= 0.0 and hiz > 0.4 and absf(girdi.x) < 0.75 and girdi.y < 0.3:
 		aci = lerp_angle(aci, yon + PI, minf(1.0, dt * 0.9))
-	var uz := 0.42 + 3.9 * olcek if not donuk else 0.74
-	var odak := position + Vector3(0, 0.09 + 0.9 * olcek, 0)
-	_kam = odak if _kam.distance_to(odak) > 8.0 else _kam.lerp(odak, minf(1.0, dt * 12.0))
+	var boyu := olcek * en
+	var uz := 0.42 + 3.9 * boyu if not donuk else lerpf(0.74 * A.yuva_k, 1.0 + 1.9 * en, acilis)
+	var odak := position + Vector3(0, 0.09 + 0.9 * boyu + (0.35 * en * acilis if donuk else 0.0), 0)
+	_kam = odak if _kam.distance_to(odak) > 8.0 + boyu * 4.0 else _kam.lerp(odak, minf(1.0, dt * 12.0))
 	var y := Vector3(sin(aci) * cos(egim), sin(egim), cos(aci) * cos(egim))
 	var t := 0.25
 	var mesafe := uz
@@ -94,6 +97,6 @@ func _kamera(dt: float) -> void:
 			break
 		t += 0.25
 	var p := _kam + y * mesafe
-	p.y = maxf(p.y, maxf(A.y(p.x, p.z), A.su_y(p.x, p.z)) + 0.07 + 0.18 * olcek)
+	p.y = maxf(p.y, maxf(A.y(p.x, p.z), A.su_y(p.x, p.z)) + 0.07 + 0.18 * boyu)
 	kamera.position = p
-	kamera.look_at(_kam + Vector3(0, 0.1 * olcek, 0), Vector3.UP)
+	kamera.look_at(_kam + Vector3(0, 0.1 * boyu, 0), Vector3.UP)

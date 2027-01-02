@@ -9,6 +9,7 @@ var anim: AnimationPlayer
 var ses: AudioStreamPlayer3D
 var golge: Decal
 var olcek := 1.0
+var en := 1.0          # türün boy çarpanı (2,85 m = 1)
 var yon := 0.0
 var hiz := 0.0
 var yur_hizi := 1.3
@@ -78,7 +79,7 @@ func kur(arazi: Arazi, bitki: Bitkiler, model: String, dizin: String, boy: float
 func boyutla(s: float) -> void:
 	olcek = s
 	govde.scale = Vector3.ONE * s
-	golge.size = Vector3(0.85 * s, 0.7 * s + 0.1, 2.3 * s)
+	golge.size = Vector3(0.85 * s * en, 0.7 * s * en + 0.1, 2.3 * s * en)
 	golge.position.y = 0.05
 
 func koy(x: float, z: float, a: float) -> void:
@@ -120,7 +121,7 @@ func seslen(davranis: String, kalin := 1.0) -> void:
 func gecilir(x: float, z: float) -> bool:
 	if absf(x) > 505.0 or absf(z) > 505.0:
 		return false
-	if A.derinlik(x, z) > 0.55 * olcek + 0.08:
+	if A.derinlik(x, z) > 0.55 * olcek * en + 0.08:
 		return false
 	return A.normal(x, z, 0.5).y > 0.68
 
@@ -150,7 +151,7 @@ func yurut(hedef_yon: float, v: float, dt: float, donus := 6.0) -> void:
 		else:
 			hiz = 0.0
 	# ağaç ve kayaların içinden geçilmez
-	var r := yaricap * olcek
+	var r := yaricap * olcek * en
 	for g in B.govdeler(position.x, position.z):
 		var f := Vector2(position.x - g.x, position.z - g.y)
 		var u := f.length()
@@ -163,7 +164,7 @@ func _process(dt: float) -> void:
 	if A == null:
 		return
 	position.y = A.y(position.x, position.z)
-	var n := A.normal(position.x, position.z, maxf(0.3, olcek))
+	var n := A.normal(position.x, position.z, maxf(0.3, olcek * en))
 	_egim = _egim.lerp(Vector3.UP.lerp(n, 0.6).normalized(), minf(1.0, dt * 8.0)).normalized()
 	basis = Basis(Quaternion(Vector3.UP, _egim)) * Basis(Vector3.UP, yon)
 	if olu:
@@ -187,8 +188,8 @@ func _process(dt: float) -> void:
 	if _adim >= 1.0:
 		_adim -= 1.0
 		adim_ses.stream = load("res://ses/ortam/ayak%d.ogg" % (randi() % 4))
-		adim_ses.pitch_scale = clampf(1.5 - olcek * 0.7, 0.7, 1.7) * randf_range(0.9, 1.1)
-		adim_ses.volume_db = linear_to_db(clampf(olcek, 0.15, 1.2) * (0.9 if kosuyor else 0.5))
+		adim_ses.pitch_scale = clampf(1.5 - olcek * en * 0.7, 0.55, 1.7) * randf_range(0.9, 1.1)
+		adim_ses.volume_db = linear_to_db(clampf(olcek * en, 0.15, 1.6) * (0.9 if kosuyor else 0.5))
 		adim_ses.play()
 
 func ol() -> void:

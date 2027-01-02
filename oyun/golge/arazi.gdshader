@@ -8,6 +8,7 @@ uniform sampler2DArray renkler : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2DArray normaller : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gurultu : filter_linear_mipmap, repeat_enable;
 uniform float olcek[5];
+uniform vec3 bolge_ton = vec3(1.0);
 
 varying vec3 dp;
 
@@ -92,7 +93,7 @@ void fragment() {
 	float nk = (1.0 - uzak * 0.7) * (1.0 - islak * 0.7);
 	vec3 tn = normalize(N + vec3(nt.x, 0.0, -nt.y) * 1.25 * nk);
 	NORMAL = normalize((VIEW_MATRIX * vec4(tn, 0.0)).xyz);
-	ALBEDO = c * mix(1.0, ao, 0.4);
+	ALBEDO = c * mix(1.0, ao, 0.4) * bolge_ton;
 	ROUGHNESS = clamp(r, 0.08, 1.0);
 	SPECULAR = 0.35;
 	AO = mix(1.0, ao, 0.7);
