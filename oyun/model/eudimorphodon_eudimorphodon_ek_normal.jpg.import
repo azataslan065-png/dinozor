@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm7bnfrm7dlim"
-path="res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.ctex"
+path.s3tc="res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.s3tc.ctex"
+path.etc2="res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dd684ad9bab0c3716d3ca343086a7d73"
@@ -14,18 +16,18 @@ generator_parameters={
 [deps]
 
 source_file="res://model/eudimorphodon_eudimorphodon_ek_normal.jpg"
-dest_files=["res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.ctex"]
+dest_files=["res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.s3tc.ctex", "res://.godot/imported/eudimorphodon_eudimorphodon_ek_normal.jpg-20b4e741150979041346d299ca7a5676.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -42,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

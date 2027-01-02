@@ -338,12 +338,13 @@ func duraklat() -> void:
 		Oyun.ayar_kaydet()
 		pencere_kapat()
 		duraklat())
-	_dugme(v, "Müzik: %s" % ("açık" if float(Oyun.ayar.muzik) > 0.1 else "kapalı"), func() -> void:
-		Oyun.ayar.muzik = 0.0 if float(Oyun.ayar.muzik) > 0.1 else 0.8
-		Oyun.ayar_kaydet()
-		Muzik.seviye()
-		pencere_kapat()
-		duraklat())
+	for c: Array in [["Arka plan müziği", "arka"], ["Sahne müzikleri", "muzik"]]:
+		_dugme(v, "%s: %s" % [c[0], "açık" if float(Oyun.ayar[c[1]]) > 0.1 else "kapalı"], func() -> void:
+			Oyun.ayar[c[1]] = 0.0 if float(Oyun.ayar[c[1]]) > 0.1 else 0.8
+			Oyun.ayar_kaydet()
+			Muzik.seviye()
+			pencere_kapat()
+			duraklat())
 	_dugme(v, "Ana menü", func() -> void:
 		get_tree().paused = false
 		menuye.emit())

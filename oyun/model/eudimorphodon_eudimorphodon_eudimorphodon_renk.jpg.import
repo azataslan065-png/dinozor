@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj71h6k1oe1mk"
-path="res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.ctex"
+path.s3tc="res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.s3tc.ctex"
+path.etc2="res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2a1ef7a396d81c3629abfbfac12ed624"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://model/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg"
-dest_files=["res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.ctex"]
+dest_files=["res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.s3tc.ctex", "res://.godot/imported/eudimorphodon_eudimorphodon_eudimorphodon_renk.jpg-2855a0c440f6c2c6b1aff908e33ec6d2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

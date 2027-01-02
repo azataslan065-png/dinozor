@@ -85,7 +85,7 @@ void fragment() {
 	float sy = texelFetch(suy, ivec2(clamp(p + 512.0, vec2(0.0), vec2(1023.0))), 0).r;
 	float islak = sy > -40.0 ? 1.0 - smoothstep(0.02, 0.55, dp.y - sy + (n2 - 0.5) * 0.35) : 0.0;
 	c *= mix(1.0, 0.45, islak);
-	r = mix(r, 0.18, islak);
+	r = mix(r, 0.42, islak);
 	float alt = sy > -40.0 ? clamp((sy - dp.y) * 0.6, 0.0, 1.0) : 0.0;
 	c = mix(c, c * vec3(0.5, 0.62, 0.45), alt);
 

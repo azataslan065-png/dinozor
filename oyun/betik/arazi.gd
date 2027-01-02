@@ -115,7 +115,19 @@ func _ornek(a: PackedFloat32Array, x: float, z: float) -> float:
 		return a[o] + (a[o + 1] - a[o]) * f + (a[o + N] - a[o]) * g
 	return a[o + N + 1] + (a[o + N] - a[o + N + 1]) * (1.0 - f) + (a[o + 1] - a[o + N + 1]) * (1.0 - g)
 
+var yuva_p := Vector2(INF, INF)
+
 func y(x: float, z: float) -> float:
+	return _zemin_y(x, z) + _tumsek(x, z)
+
+func _tumsek(x: float, z: float) -> float:
+	# yuva halkasının yüksekliği: hayvanlar toprağın içine gömülmesin
+	var t := (Vector2(x, z).distance_to(yuva_p) - 0.38) / 0.85
+	if t <= 0.0 or t >= 1.0:
+		return 0.0
+	return pow(maxf(sin(clampf(t * 1.15, 0.0, 1.0) * PI), 0.0), 1.3) * 0.1
+
+func _zemin_y(x: float, z: float) -> float:
 	return _ornek(h, x, z)
 
 func su_y(x: float, z: float) -> float:

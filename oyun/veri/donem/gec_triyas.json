@@ -16,7 +16,7 @@
   {"ad": "kucuk", "kaynak": "egrelti", "yogunluk": "egrelti", "n": 4, "hucre": 4, "sik": 26, "olcek": [0.12, 0.36], "menzil": 30, "yakin": 7, "egik": 1.0},
   {"ad": "clath", "n": 2, "hucre": 6, "sik": 9, "olcek": [0.6, 1.3], "menzil": 48, "yakin": 20, "egik": 0.6, "ortu": 0.6},
   {"ad": "atkuyrugu", "n": 3, "hucre": 5, "sik": 20, "olcek": [0.7, 1.3], "menzil": 60, "yakin": 22, "ortu": 0.8},
-  {"ad": "neo", "n": 2, "hucre": 7, "sik": 2, "olcek": [0.45, 0.75], "menzil": 100, "yakin": 30, "golge": true, "ortu": 1.0},
+  {"ad": "neo", "n": 2, "hucre": 7, "sik": 1.2, "olcek": [0.35, 0.6], "menzil": 100, "yakin": 30, "golge": true, "ortu": 1.0},
   {"ad": "dokuntu", "n": 3, "hucre": 5, "sik": 16, "olcek": [0.6, 1.5], "menzil": 30, "yakin": 30, "egik": 1.0},
   {"ad": "kutuk", "n": 2, "hucre": 24, "sik": 2, "olcek": [0.5, 1.0], "menzil": 90, "yakin": 90, "golge": true, "egik": 1.0, "gom": 0.08},
   {"ad": "kaya", "model": ["namaqualand_boulder_03", "namaqualand_boulder_05", "namaqualand_boulder_02"], "hucre": 17, "sik": 3, "olcek": [0.35, 1.3], "menzil": 150, "yakin": 150, "golge": true, "egik": 0.5, "gom": 0.22, "ton": [1.15, 0.9, 0.78], "govde": 0.9, "yogunluk": "kaya"},

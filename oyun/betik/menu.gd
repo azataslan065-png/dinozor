@@ -66,15 +66,16 @@ func _ana() -> void:
 	if Oyun.kayit_var():
 		_dugme("Devam et", func() -> void: basla.emit(true))
 	_dugme("Yeni hayat", _donem)
-	_dugme("Müzik: %s" % ["kapalı", "az", "açık"][_kademe()], func() -> void:
-		Oyun.ayar.muzik = [0.0, 0.4, 0.8][(_kademe() + 1) % 3]
-		Oyun.ayar_kaydet()
-		Muzik.seviye()
-		_ana())
+	for c: Array in [["Arka plan müziği", "arka"], ["Sahne müzikleri", "muzik"]]:
+		_dugme("%s: %s" % [c[0], ["kapalı", "az", "açık"][_kademe(c[1])]], func() -> void:
+			Oyun.ayar[c[1]] = [0.0, 0.4, 0.8][(_kademe(c[1]) + 1) % 3]
+			Oyun.ayar_kaydet()
+			Muzik.seviye()
+			_ana())
 	_dugme("Çıkış", func() -> void: get_tree().quit())
 
-func _kademe() -> int:
-	var v := float(Oyun.ayar.muzik)
+func _kademe(anahtar: String) -> int:
+	var v := float(Oyun.ayar[anahtar])
 	return 0 if v < 0.1 else (1 if v < 0.6 else 2)
 
 func _donem() -> void:

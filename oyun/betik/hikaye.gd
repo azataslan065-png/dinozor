@@ -122,8 +122,8 @@ func _asama_baslat(n: int) -> void:
 	hud.anlat(a.giris)
 	if n == 1:
 		P.koy(Y.x + 0.2, Y.z + 0.6, 0.4)
-		P.aci = 0.4 + PI
-		P.egim = 0.3
+		P.aci = 0.4 + PI + 0.85
+		P.egim = 0.5
 		ana_dino.koy(Y.x + 2.6, Y.z - 1.4, -1.1)
 		for i in 3:
 			var k := _hayvan(tur.model, tur.ses, 0.2 + i * 0.012)
@@ -282,6 +282,9 @@ func kir() -> void:
 		P.visible = true
 		P.golge.visible = true
 		P.seslen("yavru", 1.35)
+		# yavru kabuğun içinden doğrulur
+		create_tween().tween_method(P.boyutla, float(tur.olcek.yavru) * 0.4, float(tur.olcek.yavru), 2.2).set_trans(Tween.TRANS_SINE)
+		P.eylem("Yaralan", 1.2)
 		t = 0.0
 		adimi = 10
 
@@ -317,8 +320,15 @@ func _muzik(dt: float) -> void:
 	if P.olu:
 		return
 	_tehlike_t = maxf(0.0, _tehlike_t - dt)
-	if yirtici.durum == "kova" or yirtici.durum == "tehdit" or (asama == 1 and adimi >= 1 and adimi <= 2):
+	if yirtici.durum == "kova" or yirtici.durum == "tehdit":
 		_tehlike_t = 3.0
+	# avcı yakında ama henüz görmedi: pusu gerilimi
+	var pusu := (asama == 1 and adimi >= 1 and adimi <= 2) or (asama == 2 and adimi == 4 and P.position.distance_to(yirtici.position) < 32.0)
+	var sinsi := false
+	if P.comeldi:
+		for k in bocekler + kucukler:
+			if P.position.distance_to(k.position) < 9.0:
+				sinsi = true
 	# yavrunun böcek kovalaması muzip bir sahne
 	var komik := false
 	if asama == 1:
@@ -328,8 +338,17 @@ func _muzik(dt: float) -> void:
 	_muzip_t = 5.0 if komik else maxf(0.0, _muzip_t - dt)
 	if _tehlike_t > 0.0:
 		Muzik.cal("tehlike", 0.8)
+	elif pusu:
+		Muzik.cal("pusu", 1.2)
 	elif not Muzik.mesgul():
-		Muzik.cal("muzip" if _muzip_t > 0.0 else "kesif", 2.0)
+		var ad := "yuva" if asama == 1 else "kesif"
+		if P.can < 35.0 or P.aclik < 18.0 or P.susuzluk < 18.0:
+			ad = "bitkin"
+		elif sinsi:
+			ad = "av"
+		elif _muzip_t > 0.0:
+			ad = "muzip"
+		Muzik.cal(ad, 2.0)
 	# burnunun dibinden kaçan av
 	var yakin: Canli = null
 	for k in kucukler:
@@ -397,8 +416,10 @@ func _yavru(dt: float) -> void:
 			var k: Canli = kardes.pop_back()
 			k.queue_free()
 			kayip += 1
+			Muzik.cal("yas", 1.0)
 			hud.anlat("Adımlar uzaklaştı. Yuvada bir kardeşin eksik.")
 		else:
+			Muzik.cal("kurtulus", 1.0)
 			hud.anlat("Adımlar uzaklaştı. Saklanmayı öğrendin.")
 		ana_dino.seslen("cagri")
 	if adimi == 3 and avlar >= int(a.av_hedef):
@@ -419,6 +440,8 @@ func _genc(dt: float) -> void:
 	if t > 8.0:
 		_bir("cagri", "Uzaktan tanıdık çağrılar geliyor: senin türün. Kokla, yönünü bul.")
 	if uzak > 35.0:
+		if not _mesaj.has("ayril"):
+			Muzik.cal("goc", 1.0)
 		_bir("ayril", "Yuvayı arkanda bıraktın. Bu ilk göçün.")
 		if adimi == 0:
 			adimi = 1
@@ -426,6 +449,7 @@ func _genc(dt: float) -> void:
 	if adimi <= 1 and suru.size() > 0 and P.position.distance_to(suru[0].position) < 7.0:
 		adimi = 2
 		suru[0].seslen("cagri", 1.1)
+		Muzik.cal("tanisma", 1.0)
 		hud.secim_sor("Genç bir sürü seni kokluyor. Yanlarında yer açıyorlar.", ["Sürüye katıl", "Yalnız devam et"], _suru_secimi)
 	if adimi == 2 and secim != "" and avlar >= 2:
 		adimi = 3
@@ -459,6 +483,7 @@ func _genc(dt: float) -> void:
 			Muzik.ui("buyume")
 			yirtici.uyku = true
 			yirtici.git(yirtici.position.x * 2.0 - P.position.x, yirtici.position.z * 2.0 - P.position.z)
+			Muzik.cal("kurtulus", 0.8)
 			hud.anlat("Büyük avcıdan kurtuldun.")
 	if adimi == 5:
 		if avlar >= int(a.av_hedef) and t > 7.0:
@@ -470,6 +495,7 @@ func _genc(dt: float) -> void:
 
 func _suru_secimi(i: int) -> void:
 	surude = i == 0
+	Muzik.cal("katil" if surude else "yalniz", 1.0)
 	secim = "Sürüye katıldı" if surude else "Yalnız yaşadı"
 	hud.anlat("Artık bir sürünün parçasısın. Birlikte avlanacaksınız." if surude else "Kendi yoluna gittin. Daha sessiz, daha dikkatli olmalısın.")
 

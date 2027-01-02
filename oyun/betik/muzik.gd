@@ -7,15 +7,18 @@ var _vurgu: AudioStreamPlayer
 var _ui: Array[AudioStreamPlayer] = []
 var _sira := 0
 var _simdi := ""
-var _kis := 0.0
-const SEVIYE := {"menu": -5.0, "kesif": -13.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
-const TEK := ["cikis", "zaman", "olum", "son"]
+var _sira_k := 0
+var _kesif_t := 0.0
+const ARKA := ["menu", "kesif", "kesif2", "kesif3", "yuva"]
+const SEVIYE := {"kesif2": -13.0, "kesif3": -12.0, "yuva": -11.0, "pusu": -6.0, "av": -9.0, "bitkin": -8.0, "yas": -5.0, "kurtulus": -5.0, "goc": -5.0, "tanisma": -6.0, "katil": -5.0, "yalniz": -5.0, "menu": -5.0, "kesif": -13.0, "tehlike": -6.0, "muzip": -11.0, "son": -5.0, "olum": -5.0, "cikis": -4.0, "zaman": -5.0}
+const TEK := ["cikis", "zaman", "olum", "son", "yas", "kurtulus", "goc", "tanisma", "katil", "yalniz"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	AudioServer.add_bus()
-	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Muzik")
-	AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for ad in ["Muzik", "Arka"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, ad)
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	seviye()
 	_a = _calar("Muzik")
 	_b = _calar("Muzik")
@@ -30,11 +33,24 @@ func _calar(yol: String) -> AudioStreamPlayer:
 	return p
 
 func seviye() -> void:
-	var i := AudioServer.get_bus_index("Muzik")
-	var v := float(Oyun.ayar.get("muzik", 0.8))
-	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+	for c: Array in [["Muzik", "muzik"], ["Arka", "arka"]]:
+		var v := float(Oyun.ayar.get(c[1], 0.8))
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(c[0]), linear_to_db(maxf(v, 0.0001)))
+
+func _process(dt: float) -> void:
+	# arka plan parçası bir süre sonra sıradakine geçer
+	if _simdi.begins_with("kesif") and not get_tree().paused:
+		_kesif_t += dt
+		if _kesif_t > 130.0:
+			cal("kesif", 6.0)
 
 func cal(ad: String, gecis := 2.5) -> void:
+	if ad == "kesif":
+		if _simdi.begins_with("kesif") and _kesif_t <= 130.0:
+			return
+		_kesif_t = 0.0
+		_sira_k += 1
+		ad = ["kesif", "kesif2", "kesif3"][_sira_k % 3]
 	if ad == _simdi:
 		return
 	_simdi = ad
@@ -50,6 +66,7 @@ func cal(ad: String, gecis := 2.5) -> void:
 	var s: AudioStreamOggVorbis = load("res://ses/muzik/%s.ogg" % ad)
 	s.loop = not ad in TEK
 	_a.stream = s
+	_a.bus = "Arka" if ad in ARKA else "Muzik"
 	_a.volume_db = -40.0
 	_a.play()
 	tw.tween_property(_a, "volume_db", SEVIYE.get(ad, -8.0), minf(gecis, 0.6) if ad in TEK or ad == "tehlike" else gecis)

@@ -10,7 +10,7 @@ var donem: Dictionary = {}
 var tur: Dictionary = {}
 var tek_hayat := false
 var devam: Dictionary = {}
-var ayar := {"kalite": 1, "ses": 1.0, "muzik": 0.8, "bulaniklik": true, "duyarlik": 1.0}
+var ayar := {"kalite": 1, "ses": 1.0, "muzik": 0.8, "arka": 0.8, "bulaniklik": true, "duyarlik": 1.0}
 
 func _ready() -> void:
 	var a := oku(AYAR)

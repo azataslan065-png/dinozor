@@ -27,6 +27,14 @@ func kur(donem: Dictionary) -> void:
 	B.bos_alanlar = [Vector3(yuva.x, yuva.z, 4.5)]
 	B.kur(A, donem.bitkiler, donem.harita)
 	_yuva_kur()
+	# yuvaya ağaç altında okunur kalsın diye yumuşak dolgu ışığı
+	var dolgu := OmniLight3D.new()
+	dolgu.light_color = Color(1.0, 0.86, 0.68)
+	dolgu.light_energy = 0.7
+	dolgu.omni_range = 3.2
+	dolgu.position = yuva + Vector3(0, 1.3, 0)
+	add_child(dolgu)
+	A.yuva_p = Vector2(yuva.x, yuva.z)
 	for ad in ["ruzgar", "su", "bocek"]:
 		var p := AudioStreamPlayer.new()
 		var s: AudioStreamOggVorbis = load("res://ses/ortam/%s.ogg" % ad)
