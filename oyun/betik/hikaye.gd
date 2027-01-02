@@ -231,8 +231,8 @@ func _dagit(c: Canli, m: Vector2, r: float) -> void:
 # ---------- yumurta ----------
 func _kabuk_mal() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.86, 0.79, 0.66)
-	m.roughness = 0.55
+	m.albedo_color = Color(0.74, 0.65, 0.5)
+	m.roughness = 0.82
 	var nt := NoiseTexture2D.new()
 	nt.seamless = true
 	var g := FastNoiseLite.new()
@@ -241,7 +241,7 @@ func _kabuk_mal() -> StandardMaterial3D:
 	nt.noise = g
 	var rampa := Gradient.new()
 	rampa.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
-	rampa.colors = PackedColorArray([Color(0.55, 0.43, 0.30), Color(0.93, 0.89, 0.80), Color(1, 0.97, 0.9)])
+	rampa.colors = PackedColorArray([Color(0.34, 0.24, 0.15), Color(0.86, 0.8, 0.68), Color(1, 0.96, 0.86)])
 	nt.color_ramp = rampa
 	m.albedo_texture = nt
 	m.uv1_scale = Vector3(3, 2, 1)
@@ -283,8 +283,8 @@ func _yumurta_kur() -> void:
 		var kok := Node3D.new()
 		var x: float = Y.x + yer[i].x * D.A.yuva_k
 		var z: float = Y.z + yer[i].z * D.A.yuva_k
-		kok.position = Vector3(x, D.A.y(x, z) - 0.015, z)
-		kok.scale = Vector3.ONE * D.A.yuva_k
+		kok.position = Vector3(x, D.A.y(x, z) - 0.028 * D.A.yuva_k, z)
+		kok.scale = Vector3.ONE * D.A.yuva_k * (1.0 if i == 0 else randf_range(0.86, 1.06))
 		kok.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25))
 		for p in 2:
 			var tek := ArrayMesh.new()

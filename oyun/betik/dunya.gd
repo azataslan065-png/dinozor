@@ -164,7 +164,7 @@ func hava(ad: String) -> void:
 	gunes.light_color = v[0]
 	gunes.light_energy = v[1]
 	gok_mal.set_shader_parameter("ufuk", v[2])
-	cevre.ambient_light_energy = 1.0
+	cevre.ambient_light_energy = 1.6 if ad == "kul" else 1.0
 	cevre.tonemap_exposure = 1.38 if ad == "kul" else (1.22 if ad == "aksam" else 0.95)
 	cevre.fog_light_color = v[3]
 	cevre.fog_density = v[4]
@@ -247,9 +247,13 @@ func _yuva_kur() -> void:
 		var x := yuva.x + cos(a) * u
 		var z := yuva.z + sin(a) * u
 		var tepe := sin(clampf((t * 1.23 - 0.38) / 0.85 * 1.15, 0.0, 1.0) * PI)
-		var h := pow(maxf(tepe, 0.0), 1.3) * (0.11 + gur.get_noise_2d(cos(a) * 1.3, sin(a) * 1.3) * 0.05) + gur.get_noise_2d(x * 2.5, z * 2.5) * 0.025 * tepe
+		var h := pow(maxf(tepe, 0.0), 1.3) * (0.17 + gur.get_noise_2d(cos(a) * 1.3, sin(a) * 1.3) * 0.08) + gur.get_noise_2d(x * 2.5, z * 2.5) * 0.025 * tepe
 		h = maxf(h, 0.009 + gur.get_noise_2d(x * 6.0, z * 6.0) * 0.012) if j < K - 1 else h
 		h *= by
+		var golge := lerpf(0.42, 1.25, smoothstep(0.15, 0.68, t))
+		var benek := 0.88 + gur.get_noise_2d(x * 9.0, z * 9.0) * 0.35
+		var saydam := 1.0 - smoothstep(0.82, 1.0, t + gur.get_noise_2d(x * 5.0, z * 5.0) * 0.16) if j < K else 0.0
+		st.set_color(Color(golge * benek, golge * benek, golge * benek, saydam))
 		st.set_uv(Vector2(x, z) * 0.9)
 		st.add_vertex(Vector3(x, A.y(x, z) + h - (0.03 if j == 0 or j == K else 0.0), z))
 	for j in K:
@@ -265,35 +269,37 @@ func _yuva_kur() -> void:
 	al.decompress()
 	al.generate_mipmaps()
 	tm.albedo_texture = ImageTexture.create_from_image(al)
-	tm.albedo_color = Color(0.85, 0.8, 0.74)
+	tm.albedo_color = Color(0.7, 0.62, 0.52)
 	var nr := nserit.get_layer_data(1)
 	nr.decompress()
 	nr.generate_mipmaps()
 	tm.normal_enabled = true
 	tm.normal_texture = ImageTexture.create_from_image(nr)
 	tm.roughness = 0.95
+	tm.vertex_color_use_as_albedo = true
+	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	st.set_material(tm)
 	var h := MeshInstance3D.new()
 	h.mesh = st.commit()
 	add_child(h)
 	var cubuk := CylinderMesh.new()
-	cubuk.top_radius = 0.004
-	cubuk.bottom_radius = 0.008
-	cubuk.height = 0.2
+	cubuk.top_radius = 0.0025
+	cubuk.bottom_radius = 0.005
+	cubuk.height = 0.15
 	cubuk.radial_segments = 5
 	cubuk.rings = 1
 	var cm := StandardMaterial3D.new()
 	cm.albedo_texture = load("res://doku/kabuk_a.png")
-	cm.albedo_color = Color(1.0, 0.86, 0.62)
+	cm.albedo_color = Color(1.0, 0.84, 0.64)
 	cm.roughness = 0.95
 	cubuk.material = cm
 	var yaprak := QuadMesh.new()
-	yaprak.size = Vector2(0.05, 0.2)
+	yaprak.size = Vector2(0.04, 0.16)
 	yaprak.orientation = PlaneMesh.FACE_Y
 	var ym := StandardMaterial3D.new()
 	ym.albedo_texture = load("res://doku/yaprak.png")
-	ym.albedo_color = Color(1.25, 0.95, 0.55)
+	ym.albedo_color = Color(1.5, 0.92, 0.55)
 	ym.uv1_scale = Vector3(0.25, 0.5, 1)
 	ym.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	ym.alpha_scissor_threshold = 0.4
@@ -310,10 +316,10 @@ func _yuva_kur() -> void:
 			var u := absf(float(tip[3]) + r.randfn(0.0, float(tip[4]))) * by
 			var x := yuva.x + cos(a) * u
 			var z := yuva.z + sin(a) * u
-			var yk := maxf(0.0, 0.11 - absf(u / by - 0.8) * 0.3) * by
+			var yk := maxf(0.0, 0.16 - absf(u / by - 0.8) * 0.42) * by
 			var b := Basis(Vector3.UP, r.randf() * TAU)
 			if tip[2]:
-				b = b * Basis(Vector3.RIGHT, PI * 0.5 + r.randf_range(-0.2, 0.2))
+				b = b * Basis(Vector3.RIGHT, PI * 0.5 + r.randf_range(-0.45, 0.45))
 			else:
 				b = b * Basis(Vector3.RIGHT, r.randf_range(-0.25, 0.25))
 			b = b * Basis.from_scale(Vector3.ONE * r.randf_range(0.6, 1.3))

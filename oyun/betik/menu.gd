@@ -30,7 +30,76 @@ func _ready() -> void:
 	kenar.add_child(_v)
 	_ana()
 
+func _bicim(b: Button) -> void:
+	for c: Array in [["normal", 0.62], ["hover", 0.74], ["pressed", 0.88], ["disabled", 0.35]]:
+		var k := StyleBoxFlat.new()
+		k.bg_color = Color(0.09, 0.06, 0.035, c[1])
+		k.border_color = Color(0.96, 0.82, 0.56, 0.28)
+		k.set_border_width_all(1)
+		k.set_corner_radius_all(12)
+		k.content_margin_left = 18
+		k.content_margin_right = 18
+		b.add_theme_stylebox_override(c[0], k)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+var _onizleme: Control
+
+func _onizle(id: String) -> void:
+	var kap := SubViewportContainer.new()
+	kap.stretch = true
+	kap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kap.anchor_left = 0.42
+	kap.anchor_top = 0.34
+	kap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(kap)
+	_onizleme = kap
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	kap.add_child(vp)
+	var cevre := Environment.new()
+	cevre.background_mode = Environment.BG_CLEAR_COLOR
+	cevre.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	cevre.ambient_light_color = Color(0.62, 0.6, 0.66)
+	cevre.tonemap_mode = Environment.TONE_MAPPER_ACES
+	var we := WorldEnvironment.new()
+	we.environment = cevre
+	vp.add_child(we)
+	for i: Array in [[Vector3(-35, 40, 0), Color(1.0, 0.88, 0.7), 2.2], [Vector3(-15, -140, 0), Color(0.6, 0.72, 1.0), 1.2]]:
+		var isik := DirectionalLight3D.new()
+		isik.rotation_degrees = i[0]
+		isik.light_color = i[1]
+		isik.light_energy = i[2]
+		vp.add_child(isik)
+	var model: Node3D = (load("res://model/dino/%s.glb" % id) as PackedScene).instantiate()
+	var dondur := Node3D.new()
+	vp.add_child(dondur)
+	dondur.add_child(model)
+	var kutu := AABB()
+	var ilk := true
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var k := mi.get_aabb()
+		kutu = k if ilk else kutu.merge(k)
+		ilk = false
+	var boy := maxf(kutu.size.z, kutu.size.x)
+	model.position = -Vector3(kutu.get_center().x, kutu.position.y, kutu.get_center().z)
+	var ap: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+	ap.get_animation("Bekle").loop_mode = Animation.LOOP_LINEAR
+	ap.play("Bekle")
+	var kam := Camera3D.new()
+	kam.fov = 32
+	vp.add_child(kam)
+	kam.position = Vector3(0, boy * 0.3, boy * 1.55)
+	kam.look_at(Vector3(0, boy * 0.16, 0))
+	dondur.rotation.y = 1.25
+	var tw := dondur.create_tween().set_loops()
+	tw.tween_property(dondur, "rotation:y", 2.0, 5.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(dondur, "rotation:y", 1.0, 5.0).set_trans(Tween.TRANS_SINE)
+
 func _bos() -> void:
+	if is_instance_valid(_onizleme):
+		_onizleme.queue_free()
 	for c in _v.get_children():
 		c.queue_free()
 
@@ -51,6 +120,7 @@ func _dugme(m: String, is_: Callable, acik := true) -> void:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_size_override("font_size", 22)
+	_bicim(b)
 	b.pressed.connect(func() -> void:
 		Muzik.ui("geri" if m.begins_with("‹") else "onay")
 		is_.call())
@@ -123,6 +193,7 @@ func _tur() -> void:
 			d.custom_minimum_size = Vector2(354, 72)
 			d.add_theme_font_size_override("font_size", 19)
 			d.mouse_filter = Control.MOUSE_FILTER_PASS
+			_bicim(d)
 			d.pressed.connect(func() -> void:
 				Muzik.ui("onay")
 				Oyun.tur_id = id
@@ -142,6 +213,7 @@ func _kart() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 900
 	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_onizle(Oyun.tur_id)
 	_dugme("Bu türle yaşa", _hayat)
 	_dugme("‹ Geri", _tur)
 

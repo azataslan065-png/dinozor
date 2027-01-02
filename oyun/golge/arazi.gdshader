@@ -93,6 +93,10 @@ void fragment() {
 	float nk = (1.0 - uzak * 0.7) * (1.0 - islak * 0.7);
 	vec3 tn = normalize(N + vec3(nt.x, 0.0, -nt.y) * 1.25 * nk);
 	NORMAL = normalize((VIEW_MATRIX * vec4(tn, 0.0)).xyz);
+	float leke = texture(gurultu, p * 0.027 + 0.71).r;
+	float nem = texture(gurultu, p * 0.0061 + 0.19).r;
+	c *= mix(0.74, 1.22, smoothstep(0.3, 0.7, leke));
+	c = mix(c, c * vec3(1.18, 1.12, 0.92), smoothstep(0.5, 0.72, nem));
 	ALBEDO = c * mix(1.0, ao, 0.4) * bolge_ton;
 	ROUGHNESS = clamp(r, 0.08, 1.0);
 	SPECULAR = 0.35;

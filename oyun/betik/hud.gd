@@ -37,11 +37,13 @@ func _ready() -> void:
 	_kat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kat.draw.connect(_ciz)
 	add_child(_kat)
-	_yazi = _etiket(27, HORIZONTAL_ALIGNMENT_CENTER)
-	_yazi.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_yazi.offset_top = 88
-	_yazi.offset_left = 210
-	_yazi.offset_right = -210
+	_yazi = _etiket(23, HORIZONTAL_ALIGNMENT_CENTER)
+	_yazi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_yazi.offset_top = -170
+	_yazi.offset_bottom = -66
+	_yazi.offset_left = 270
+	_yazi.offset_right = -320
+	_yazi.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_yazi.modulate.a = 0.0
 	_ipucu = _etiket(19, HORIZONTAL_ALIGNMENT_CENTER)
