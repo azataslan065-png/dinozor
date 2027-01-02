@@ -1,0 +1,32 @@
+{
+ "kimlik": "coelophysis",
+ "ad": "Coelophysis",
+ "okunus": "Selofisis",
+ "beslenme": "etobur",
+ "tanim": "Küçük, hızlı bir avcı. Zayıf ama çevik; sürüyle güçlü.",
+ "model": "res://model/coelophysis.glb",
+ "ses": "res://ses/coelophysis/",
+ "kilo": 22,
+ "yuru": 1.3,
+ "kos": 7.2,
+ "olcek": {"yavru": 0.22, "genc": 0.62, "eriskin": 1.0},
+ "can": 100,
+ "asamalar": [
+  {"id": "yumurta", "ad": "Yumurta", "hava": "ikindi", "olcek": 0.16,
+   "giris": "Karanlık. Sıcak. Dışarıdan boğuk bir ses geliyor."},
+  {"id": "yavru", "ad": "Yavru", "hava": "ikindi", "olcek": 0.22, "olcek_son": 0.34, "av": "bocek", "av_hedef": 3,
+   "giris": "Işık. İlk kez ayaktasın. Kardeşlerin yanında kıpırdanıyor."},
+  {"id": "genc", "ad": "Genç", "hava": "gunduz", "olcek": 0.5, "olcek_son": 0.66, "av": "kucuk", "av_hedef": 3,
+   "giris": "Yağmurlar geçti. Artık yuva sana dar geliyor."}
+ ],
+ "bilgiler": [
+  {"tur": "fosil", "baslik": "Hayalet Çiftliği", "metin": "Coelophysis bauri'nin yüzlerce iskeleti New Mexico'daki Ghost Ranch'te (Chinle Formasyonu) bir arada bulundu."},
+  {"tur": "fosil", "baslik": "Hafif beden", "metin": "Kemiklerinin içi büyük ölçüde boştu; boynu ve kuyruğu uzun, dişleri küçük ve keskindi. Yaklaşık 3 metre boy, 15–30 kg."},
+  {"tur": "fosil", "baslik": "Ne zaman yaşadı", "metin": "Bilinen fosiller yaklaşık 208 milyon yıl öncesine yakın tarihlenir."},
+  {"tur": "yorum", "baslik": "Yok oluşa yakın bir yaşam", "metin": "Oyunda hayatın Triyas sonu yok oluşuna (yaklaşık 201 milyon yıl önce) yakın geçer. Bu yerleştirme tasarım yorumudur."},
+  {"tur": "yorum", "baslik": "Sürü ve anne bakımı", "metin": "Birlikte bulunan iskeletler sürü yaşamını kanıtlamaz. Yuva başında bekleyen yetişkin ve kardeş bağı oyun yorumudur."},
+  {"tur": "yorum", "baslik": "Sesler", "metin": "Hiçbir dinozorun sesi bilinmiyor. Duyduğun sesler yaşayan hayvanlardan türetilmiş tahminlerdir."},
+  {"tur": "fosil", "baslik": "Postosuchus", "metin": "Dinozor değildir; timsahların uzak akrabası olan iri bir kara avcısıdır."},
+  {"tur": "fosil", "baslik": "Bitki örtüsü", "metin": "Triyas'ta ot ve çiçek yoktu: eğreltiler, atkuyrukları, sikasa benzeyen bitkiler ve kozalaklılar vardı."}
+ ]
+}

@@ -1,0 +1,4 @@
+oyun/.godot/
+oyun/android/
+*.apk
+*.keystore

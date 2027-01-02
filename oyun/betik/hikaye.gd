@@ -1,0 +1,833 @@
+class_name Hikaye
+extends Node
+# Bir hayatın akışı: yumurta → yavru → genç. Görev listesi yok; olaylar, yer ve hayvanın deneyimi.
+
+var D: Dunya
+var P: Oyuncu
+var hud: Hud
+var tur: Dictionary
+var asama := 0
+var t := 0.0               # bu aşamadaki süre
+var adimi := 0             # aşama içi olay sırası
+var avlar := 0
+var toplam_av := 0
+var kardes: Array[Canli] = []
+var ana_dino: Canli
+var yirtici: Yirtici
+var suru: Array[Canli] = []
+var surude := false
+var secim := ""
+var bocekler: Array[Node3D] = []
+var kucukler: Array[Canli] = []
+var ucanlar: Array[Canli] = []
+var yumurtalar: Array[Node3D] = []
+var benim_yumurta: Node3D
+var vurus := 0
+var sure := 0.0
+var yol := 0.0
+var kayip := 0
+var bitti := false
+var koku_izi: Array[Node3D] = []
+var _son := Vector3.ZERO
+var _boc_t := 0.0
+var _mesaj := {}
+var _gordu := false
+var _tehlike_t := 0.0
+var _muzip_t := 0.0
+var _kacan: Canli
+
+func kur(dunya: Dunya, oyuncu: Oyuncu, h: Hud, tur_verisi: Dictionary, kayit: Dictionary) -> void:
+	D = dunya
+	P = oyuncu
+	hud = h
+	tur = tur_verisi
+	var Y := D.yuva
+	ana_dino = _hayvan(tur.model, tur.ses, float(tur.olcek.eriskin))
+	ana_dino.koy(Y.x + 2.6, Y.z - 1.4, -1.1)
+	yirtici = Yirtici.new()
+	D.add_child(yirtici)
+	yirtici.kur(D.A, D.B, "res://model/postosuchus.glb", "res://ses/postosuchus/", 1.0)
+	yirtici.yaricap = 0.5
+	yirtici.yur_hizi = 1.2
+	yirtici.kos_hizi = 6.4
+	yirtici.hedef = P
+	yirtici.gizli = _gorunurluk
+	yirtici.gordu.connect(_goruldu)
+	yirtici.yakaladi.connect(func(m: float) -> void: P.hasar(m, "Postosuchus"))
+	_yirtici_uzaga()
+	for i in 4:
+		var u := _hayvan("res://model/eudimorphodon.glb", "", 1.6)
+		u.set_process(false)
+		u.golge.visible = false
+		u.oynat("Kos")
+		ucanlar.append(u)
+	asama = int(kayit.get("asama", 0))
+	toplam_av = int(kayit.get("av", 0))
+	sure = float(kayit.get("sure", 0.0))
+	yol = float(kayit.get("yol", 0.0))
+	kayip = int(kayit.get("kayip", 0))
+	surude = bool(kayit.get("surude", false))
+	secim = str(kayit.get("secim", ""))
+	_asama_baslat(asama)
+
+func _hayvan(model: String, ses_dizini: String, boy: float) -> Canli:
+	var c := Canli.new()
+	D.add_child(c)
+	c.kur(D.A, D.B, model, ses_dizini, boy)
+	c.yur_hizi = float(tur.yuru)
+	c.kos_hizi = float(tur.kos)
+	c.set_meta("t", randf() * 5.0)
+	c.set_meta("hedef", Vector2.ZERO)
+	return c
+
+func _asama_baslat(n: int) -> void:
+	asama = n
+	t = 0.0
+	adimi = 0
+	avlar = 0
+	_mesaj.clear()
+	var a: Dictionary = tur.asamalar[n]
+	D.hava(a.hava)
+	P.boyutla(float(a.olcek))
+	P.can = 100.0
+	P.aclik = 72.0 if n > 0 else 100.0
+	P.susuzluk = 75.0 if n > 0 else 100.0
+	P.enerji = 100.0
+	P.comeldi = false
+	P.olu = false
+	_temizle()
+	var Y := D.yuva
+	Oyun.kaydet({"tur": Oyun.tur_id, "donem": Oyun.donem_id, "tek": Oyun.tek_hayat, "asama": n, "av": toplam_av, "sure": sure, "yol": yol, "kayip": kayip, "surude": surude, "secim": secim})
+	hud.asama_adi(a.ad)
+	_kacan = null
+	if n == 0:
+		Muzik.cal("", 1.0)
+	if n == 0:
+		_yumurta_kur()
+		P.visible = false
+		P.golge.visible = false
+		P.donuk = true
+		P.koy(Y.x, Y.z, 0.6)
+		P.aci = 2.4
+		P.egim = 0.72
+		hud.oyun_dugmeleri(false)
+		hud.anlat(a.giris)
+		ana_dino.koy(Y.x + 1.9, Y.z - 1.2, -1.0)
+		return
+	P.visible = true
+	P.golge.visible = true
+	P.donuk = false
+	P.ihtiyac_hizi = 0.7 if n == 1 else 1.0
+	hud.oyun_dugmeleri(true)
+	hud.anlat(a.giris)
+	if n == 1:
+		P.koy(Y.x + 0.2, Y.z + 0.6, 0.4)
+		P.aci = 0.4 + PI
+		P.egim = 0.3
+		ana_dino.koy(Y.x + 2.6, Y.z - 1.4, -1.1)
+		for i in 3:
+			var k := _hayvan(tur.model, tur.ses, 0.2 + i * 0.012)
+			k.koy(Y.x + cos(i * 2.1) * 0.9, Y.z + sin(i * 2.1) * 0.9, randf() * TAU)
+			kardes.append(k)
+		yirtici.uyku = true
+		_yirtici_uzaga()
+	else:
+		P.koy(Y.x + 1.0, Y.z + 2.0, atan2(D.suru_yeri.x - Y.x, D.suru_yeri.z - Y.z))
+		P.aci = P.yon + PI
+		ana_dino.koy(Y.x + 3.0, Y.z - 2.0, -1.1)
+		for i in 3:
+			var k := _hayvan(tur.model, tur.ses, 0.52 + i * 0.03)
+			k.koy(D.suru_yeri.x + cos(i * 2.1) * 2.5, D.suru_yeri.z + sin(i * 2.1) * 2.5, randf() * TAU)
+			suru.append(k)
+		for i in 6:
+			var m := _hayvan("res://model/morganucodon.glb", "", 1.2)
+			m.yur_hizi = 0.4
+			m.kos_hizi = 3.0
+			var c := D.av_yeri if i < 3 else D.su_kiyi
+			_dagit(m, Vector2(c.x, c.z), 14.0)
+			kucukler.append(m)
+		yirtici.uyku = false
+		yirtici.olcek = 1.0
+		_yirtici_uzaga()
+
+func _temizle() -> void:
+	for L: Array in [kardes, suru, kucukler]:
+		for c: Node in L:
+			c.queue_free()
+		L.clear()
+	for c in bocekler:
+		c.queue_free()
+	bocekler.clear()
+	for c in yumurtalar:
+		c.queue_free()
+	yumurtalar.clear()
+	benim_yumurta = null
+	vurus = 0
+
+func _yirtici_uzaga() -> void:
+	var x := D.yuva.x - 70.0
+	var z := D.yuva.z - 90.0
+	var q := 0
+	while D.A.derinlik(x, z) > -0.3 and q < 60:
+		x += 7.0
+		q += 1
+	yirtici.koy(x, z, 0.0)
+	yirtici.ev = Vector2(x, z)
+	yirtici.durum = "gez"
+
+func _dagit(c: Canli, m: Vector2, r: float) -> void:
+	for q in 30:
+		var x := m.x + randf_range(-r, r)
+		var z := m.y + randf_range(-r, r)
+		if D.A.derinlik(x, z) < -0.2:
+			c.koy(x, z, randf() * TAU)
+			c.set_meta("hedef", Vector2(x, z))
+			return
+	c.koy(m.x, m.y, 0.0)
+
+# ---------- yumurta ----------
+func _kabuk_mal() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.79, 0.66)
+	m.roughness = 0.55
+	var nt := NoiseTexture2D.new()
+	nt.seamless = true
+	var g := FastNoiseLite.new()
+	g.noise_type = FastNoiseLite.TYPE_CELLULAR
+	g.frequency = 0.06
+	nt.noise = g
+	var rampa := Gradient.new()
+	rampa.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	rampa.colors = PackedColorArray([Color(0.55, 0.43, 0.30), Color(0.93, 0.89, 0.80), Color(1, 0.97, 0.9)])
+	nt.color_ramp = rampa
+	m.albedo_texture = nt
+	m.uv1_scale = Vector3(3, 2, 1)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func _yumurta_mesh() -> ArrayMesh:
+	# tek ucu sivri yumurta; iki yüzey: alt ve üst kabuk, kırık çizgisi testere dişli
+	var ag := ArrayMesh.new()
+	var mal := _kabuk_mal()
+	const M := 32
+	const K := 20
+	for parca in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var nokta := func(i: int, j: int) -> void:
+			var a := i * TAU / M
+			var kir := 0.56 + (0.07 if i % 4 < 2 else -0.05) + sin(i * 2.7) * 0.025
+			var v := (float(j) / K) * kir if parca == 0 else kir + (float(j) / K) * (1.0 - kir)
+			var th := v * PI
+			var r := sin(th) * 0.075 * (1.0 + cos(th) * 0.09)
+			var yk := (1.0 - cos(th)) * 0.105
+			st.set_uv(Vector2(float(i) / M, v))
+			st.add_vertex(Vector3(cos(a) * r, yk, sin(a) * r))
+		for j in K:
+			for i in M:
+				for c: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i, j + 1), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+					nokta.call(c.x % M, c.y)
+		st.generate_normals()
+		st.commit(ag)
+		ag.surface_set_material(parca, mal)
+	return ag
+
+func _yumurta_kur() -> void:
+	var tam := _yumurta_mesh()
+	var Y := D.yuva
+	var yer := [Vector3(0, 0, 0), Vector3(0.22, 0, 0.09), Vector3(-0.17, 0, 0.17), Vector3(-0.08, 0, -0.22), Vector3(0.17, 0, -0.17)]
+	for i in yer.size():
+		var kok := Node3D.new()
+		var x: float = Y.x + yer[i].x
+		var z: float = Y.z + yer[i].z
+		kok.position = Vector3(x, D.A.y(x, z) - 0.015, z)
+		kok.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25))
+		for p in 2:
+			var tek := ArrayMesh.new()
+			tek.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tam.surface_get_arrays(p))
+			tek.surface_set_material(0, tam.surface_get_material(p))
+			var m := MeshInstance3D.new()
+			m.mesh = tek
+			m.name = "p%d" % p
+			kok.add_child(m)
+		D.add_child(kok)
+		yumurtalar.append(kok)
+	benim_yumurta = yumurtalar[0]
+
+func kir() -> void:
+	# yumurtadayken dokunuş
+	if asama != 0 or benim_yumurta == null or vurus >= 6:
+		return
+	vurus += 1
+	P.ses.stream = load("res://ses/ortam/catlak%d.ogg" % (vurus % 3))
+	P.ses.play()
+	var tw := create_tween()
+	var r0 := benim_yumurta.rotation
+	tw.tween_property(benim_yumurta, "rotation", r0 + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), 0.08)
+	tw.tween_property(benim_yumurta, "rotation", r0, 0.25).set_trans(Tween.TRANS_BOUNCE)
+	var ust: Node3D = benim_yumurta.get_node("p1")
+	ust.position.y = vurus * 0.0022
+	ust.rotation.z = vurus * 0.025
+	if vurus == 2:
+		hud.anlat("Kabuk çatlıyor.")
+	if vurus == 4:
+		hud.anlat("Dışarıdan bir ses: sana sesleniyor.")
+		ana_dino.seslen("yavru", 1.0)
+		ana_dino.eylem("Ic", 2.5)
+	if vurus == 6:
+		Muzik.cal("cikis", 0.3)
+		var t2 := create_tween().set_parallel()
+		t2.tween_property(ust, "position", Vector3(0.13, -0.02, 0.06), 0.5).set_trans(Tween.TRANS_BACK)
+		t2.tween_property(ust, "rotation", Vector3(0.4, 0.5, 2.2), 0.5)
+		P.visible = true
+		P.golge.visible = true
+		P.seslen("yavru", 1.35)
+		t = 0.0
+		adimi = 10
+
+# ---------- her kare ----------
+func guncel(dt: float) -> void:
+	if bitti:
+		return
+	t += dt
+	sure += dt
+	yol += Vector2(P.position.x - _son.x, P.position.z - _son.z).length() if _son != Vector3.ZERO and P.position.distance_to(_son) < 2.0 else 0.0
+	_son = P.position
+	yirtici.yonet(dt)
+	_ucanlar(dt)
+	_ana(dt)
+	if asama == 0:
+		if adimi == 10 and t > 3.2:
+			_asama_baslat(1)
+		elif adimi == 0 and t > 2.5:
+			hud.ipucu("Kabuğu kırmak için ekrana dokun")
+		return
+	_kardesler(dt)
+	_surusu(dt)
+	_kucukler(dt)
+	_bocekler(dt)
+	_uyari()
+	_muzik(dt)
+	if asama == 1:
+		_yavru(dt)
+	else:
+		_genc(dt)
+
+func _muzik(dt: float) -> void:
+	if P.olu:
+		return
+	_tehlike_t = maxf(0.0, _tehlike_t - dt)
+	if yirtici.durum == "kova" or yirtici.durum == "tehdit" or (asama == 1 and adimi >= 1 and adimi <= 2):
+		_tehlike_t = 3.0
+	# yavrunun böcek kovalaması muzip bir sahne
+	var komik := false
+	if asama == 1:
+		for b in bocekler:
+			if P.position.distance_to(b.position) < 2.2 and P.hiz > 0.3:
+				komik = true
+	_muzip_t = 5.0 if komik else maxf(0.0, _muzip_t - dt)
+	if _tehlike_t > 0.0:
+		Muzik.cal("tehlike", 0.8)
+	elif not Muzik.mesgul():
+		Muzik.cal("muzip" if _muzip_t > 0.0 else "kesif", 2.0)
+	# burnunun dibinden kaçan av
+	var yakin: Canli = null
+	for k in kucukler:
+		if P.position.distance_to(k.position) < 2.0:
+			yakin = k
+	if yakin:
+		_kacan = yakin
+	elif _kacan and is_instance_valid(_kacan) and P.position.distance_to(_kacan.position) > 5.0:
+		_kacan = null
+		Muzik.vurgu("kacti")
+
+func _bir(anahtar: String, metin: String) -> void:
+	if not _mesaj.has(anahtar):
+		_mesaj[anahtar] = true
+		hud.anlat(metin)
+
+func _uyari() -> void:
+	if P.susuzluk < 45.0:
+		_bir("su", "Boğazın kuruyor. Havada su kokusu var." if asama == 2 else "Susadın. Kardeşlerin suya doğru bakıyor.")
+	if P.aclik < 45.0:
+		_bir("ac", "Karnın kazınıyor. Burnun av arıyor.")
+	if P.enerji < 20.0:
+		_bir("yorgun", "Bacakların ağırlaştı. Biraz durmalısın.")
+
+func _yavru(dt: float) -> void:
+	var a: Dictionary = tur.asamalar[1]
+	var oran := clampf(avlar / float(a.av_hedef), 0.0, 1.0)
+	P.boyutla(move_toward(P.olcek, lerpf(a.olcek, a.olcek_son, oran), dt * 0.02))
+	hud.buyume(oran * 0.75 + (0.25 if adimi >= 3 else 0.0))
+	if t > 9.0:
+		_bir("bocek", "Otların arasında bir şey kıpırdıyor. Yenecek bir şey mi?")
+		hud.ipucu_bir("Kokla düğmesi çevredeki av ve suyun izini gösterir")
+	# ilk baskın
+	if adimi == 0 and (avlar >= 2 or t > 100.0):
+		adimi = 1
+		t = 0.0
+		Muzik.ui("uyari")
+		hud.anlat("Yer titriyor: ağır adımlar. Yetişkin alarm veriyor!")
+		hud.ipucu("Bitkilerin arasına gir ve Çömel")
+		ana_dino.seslen("alarm")
+		var a2 := randf() * TAU
+		var x := D.yuva.x + cos(a2) * 30.0
+		var z := D.yuva.z + sin(a2) * 30.0
+		for i in 12:
+			if D.A.derinlik(x, z) < -0.3:
+				break
+			a2 += 0.55
+			x = D.yuva.x + cos(a2) * 30.0
+			z = D.yuva.z + sin(a2) * 30.0
+		yirtici.koy(x, z, atan2(D.yuva.x - x, D.yuva.z - z))
+		yirtici.git(D.yuva.x + cos(a2) * 5.0, D.yuva.z + sin(a2) * 5.0)
+		yirtici.seslen("cagri", 0.7)
+	elif adimi == 1 and t > 11.0:
+		# artık avlanıyor: açıkta kalanı görür
+		adimi = 2
+		t = 0.0
+		yirtici.uyku = false
+		yirtici.ev = Vector2(D.yuva.x - 60, D.yuva.z - 70)
+		yirtici.seslen("tehdit", 0.75)
+	elif adimi == 2 and (t > 22.0):
+		adimi = 3
+		yirtici.uyku = true
+		yirtici.git(D.yuva.x - 75.0, D.yuva.z - 80.0)
+		if kardes.size() > 2:
+			var k: Canli = kardes.pop_back()
+			k.queue_free()
+			kayip += 1
+			hud.anlat("Adımlar uzaklaştı. Yuvada bir kardeşin eksik.")
+		else:
+			hud.anlat("Adımlar uzaklaştı. Saklanmayı öğrendin.")
+		ana_dino.seslen("cagri")
+	if adimi == 3 and avlar >= int(a.av_hedef):
+		adimi = 4
+		t = 0.0
+		Muzik.ui("buyume")
+		hud.anlat("Güçlendin. Bacakların artık daha uzağa gitmek istiyor.")
+	if adimi == 4 and t > 6.0:
+		adimi = 5
+		hud.gecis("Haftalar geçti...", func() -> void: _asama_baslat(2))
+
+func _genc(dt: float) -> void:
+	var a: Dictionary = tur.asamalar[2]
+	var oran := clampf(avlar / float(a.av_hedef), 0.0, 1.0)
+	P.boyutla(move_toward(P.olcek, lerpf(a.olcek, a.olcek_son, oran), dt * 0.02))
+	hud.buyume(oran * 0.6 + (0.4 if adimi >= 4 else (0.2 if adimi >= 2 else 0.0)))
+	var uzak := Vector2(P.position.x - D.yuva.x, P.position.z - D.yuva.z).length()
+	if t > 8.0:
+		_bir("cagri", "Uzaktan tanıdık çağrılar geliyor: senin türün. Kokla, yönünü bul.")
+	if uzak > 35.0:
+		_bir("ayril", "Yuvayı arkanda bıraktın. Bu ilk göçün.")
+		if adimi == 0:
+			adimi = 1
+	var sy := D.suru_yeri
+	if adimi <= 1 and suru.size() > 0 and P.position.distance_to(suru[0].position) < 7.0:
+		adimi = 2
+		suru[0].seslen("cagri", 1.1)
+		hud.secim_sor("Genç bir sürü seni kokluyor. Yanlarında yer açıyorlar.", ["Sürüye katıl", "Yalnız devam et"], _suru_secimi)
+	if adimi == 2 and secim != "" and avlar >= 2:
+		adimi = 3
+		t = 0.0
+	if adimi == 3 and t > 12.0:
+		adimi = 4
+		_gordu = false
+		var yon := randf() * TAU
+		var x := P.position.x
+		var z := P.position.z
+		for i in 14:
+			x = P.position.x + cos(yon) * 26.0
+			z = P.position.z + sin(yon) * 26.0
+			if D.A.derinlik(x, z) < -0.3:
+				break
+			yon += 0.45
+		yirtici.koy(x, z, atan2(P.position.x - x, P.position.z - z))
+		yirtici.ev = Vector2(x, z)
+		yirtici.git(P.position.x, P.position.z)
+		yirtici.seslen("cagri", 0.7)
+		hud.anlat("Kuşkulu bir sessizlik. Rüzgâr ağır bir koku getiriyor." if not surude else "Sürüden keskin bir alarm sesi: büyük bir avcı!")
+		if surude and suru.size() > 0:
+			suru[0].seslen("alarm", 1.1)
+	if adimi == 4:
+		var u := P.position.distance_to(yirtici.position)
+		if yirtici.durum == "kova" or yirtici.durum == "tehdit":
+			_gordu = true
+		if (u > 55.0 or (_gordu and yirtici.durum == "gez" and u > 18.0)) and not P.olu:
+			adimi = 5
+			t = 0.0
+			Muzik.ui("buyume")
+			yirtici.uyku = true
+			yirtici.git(yirtici.position.x * 2.0 - P.position.x, yirtici.position.z * 2.0 - P.position.z)
+			hud.anlat("Büyük avcıdan kurtuldun.")
+	if adimi == 5:
+		if avlar >= int(a.av_hedef) and t > 7.0:
+			bitti = true
+			Muzik.cal("son", 1.0)
+			hud.ozet("İlk bölümün sonu", ozet_metni("") + "\n\nErişkinlik, çöküş ve son bölüm bu sürümde henüz yok.", false)
+		elif t > 6.0:
+			_bir("son", "Daha güçlü olman gerek. Avlan.")
+
+func _suru_secimi(i: int) -> void:
+	surude = i == 0
+	secim = "Sürüye katıldı" if surude else "Yalnız yaşadı"
+	hud.anlat("Artık bir sürünün parçasısın. Birlikte avlanacaksınız." if surude else "Kendi yoluna gittin. Daha sessiz, daha dikkatli olmalısın.")
+
+func _gorunurluk() -> float:
+	var ortu := D.B.ortu(P.position.x, P.position.z)
+	var f := 1.0
+	if P.comeldi:
+		f *= 0.55
+		f *= 1.0 - ortu * 0.85
+		if P.hiz < 0.1 and ortu > 0.35:
+			f = 0.0
+	else:
+		f *= 1.0 - ortu * 0.3
+	if P.hiz > 3.0:
+		f *= 1.5
+	f *= 0.55 + P.olcek * 0.7
+	if not surude and secim != "":
+		f *= 0.75
+	return f
+
+func _goruldu() -> void:
+	if asama > 0:
+		Muzik.ui("uyari")
+		hud.anlat("Seni gördü. KAÇ!")
+
+func _ana(dt: float) -> void:
+	if asama == 0:
+		return
+	var Y := D.yuva
+	var p := Vector2(ana_dino.position.x, ana_dino.position.z)
+	var m: float = ana_dino.get_meta("t") - dt
+	var hedef: Vector2 = ana_dino.get_meta("hedef")
+	if m < 0.0:
+		m = randf_range(5.0, 11.0)
+		hedef = Vector2(Y.x, Y.z) + Vector2.from_angle(randf() * TAU) * randf_range(2.0, 5.0)
+		if randf() < 0.25:
+			ana_dino.seslen("cagri")
+	ana_dino.set_meta("t", m)
+	ana_dino.set_meta("hedef", hedef)
+	var v := ana_dino.yur_hizi if p.distance_to(hedef) > 0.8 else 0.0
+	ana_dino.yurut(atan2(hedef.x - p.x, hedef.y - p.y), v, dt, 3.0)
+
+func _kardesler(dt: float) -> void:
+	var korku := yirtici.position.distance_to(D.yuva) < 24.0
+	for i in kardes.size():
+		var k := kardes[i]
+		var p := Vector2(k.position.x, k.position.z)
+		var m: float = k.get_meta("t") - dt
+		var hedef: Vector2 = k.get_meta("hedef")
+		if korku:
+			hedef = Vector2(D.yuva.x, D.yuva.z) + Vector2.from_angle(i * 2.2) * 0.35
+			m = 1.0
+		elif m < 0.0:
+			m = randf_range(2.0, 6.0)
+			var merkez := Vector2(D.yuva.x, D.yuva.z)
+			if P.susuzluk < 60.0 and P.susuzluk > 10.0:
+				merkez = Vector2(D.su_kiyi.x, D.su_kiyi.z)
+			elif randf() < 0.5:
+				merkez = Vector2(P.position.x, P.position.z)
+			hedef = merkez + Vector2.from_angle(randf() * TAU) * randf_range(0.4, 2.2)
+			if randf() < 0.3:
+				k.seslen("yavru", 1.3)
+		k.set_meta("t", m)
+		k.set_meta("hedef", hedef)
+		var u := p.distance_to(hedef)
+		var v := 0.0
+		if u > 0.35:
+			v = k.yur_hizi * sqrt(k.olcek) * (1.6 if u > 4.0 or korku else 0.9)
+		if korku and u <= 0.35:
+			k.govde.position.y = -0.3 * k.olcek
+		else:
+			k.govde.position.y = 0.0
+		k.yurut(atan2(hedef.x - p.x, hedef.y - p.y), v, dt, 5.0)
+
+func _surusu(dt: float) -> void:
+	for i in suru.size():
+		var k := suru[i]
+		var p := Vector2(k.position.x, k.position.z)
+		var m: float = k.get_meta("t") - dt
+		var hedef: Vector2 = k.get_meta("hedef")
+		var pp := Vector2(P.position.x, P.position.z)
+		if surude:
+			hedef = pp + Vector2.from_angle(P.yon * -1.0 + PI * 0.7 + i * 1.3) * (2.2 + i * 0.7)
+		elif m < 0.0 or hedef == Vector2.ZERO:
+			m = randf_range(3.0, 8.0)
+			hedef = Vector2(D.suru_yeri.x, D.suru_yeri.z) + Vector2.from_angle(randf() * TAU) * randf_range(1.0, 5.0)
+			if randf() < 0.3:
+				k.seslen("cagri", 1.15)
+		k.set_meta("t", m)
+		k.set_meta("hedef", hedef)
+		var u := p.distance_to(hedef)
+		var v := 0.0
+		if u > (1.2 if surude else 0.6):
+			v = k.yur_hizi if u < 5.0 else k.kos_hizi * 0.75
+		if yirtici.durum == "kova" and k.position.distance_to(yirtici.position) < 18.0:
+			hedef = p + (p - Vector2(yirtici.position.x, yirtici.position.z)).normalized() * 8.0
+			v = k.kos_hizi * 0.8
+		k.yurut(atan2(hedef.x - p.x, hedef.y - p.y), v, dt, 5.0)
+
+func _kucukler(dt: float) -> void:
+	for k in kucukler:
+		if k.olu:
+			continue
+		var p := Vector2(k.position.x, k.position.z)
+		var pp := Vector2(P.position.x, P.position.z)
+		var urk := p.distance_to(pp) < (2.0 if P.comeldi else 6.0)
+		var m: float = k.get_meta("t") - dt
+		var hedef: Vector2 = k.get_meta("hedef")
+		if urk:
+			hedef = p + (p - pp).normalized() * 5.0
+			m = 1.0
+		elif m < 0.0:
+			m = randf_range(1.0, 4.0)
+			hedef = p + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 3.0)
+		k.set_meta("t", m)
+		k.set_meta("hedef", hedef)
+		var v := 0.0
+		if p.distance_to(hedef) > 0.3:
+			v = k.kos_hizi if urk else k.yur_hizi
+		# yorulur: bir süre kaçınca yavaşlar, yakalanabilir
+		var yorgun: float = k.get_meta("yorgun", 0.0)
+		yorgun = clampf(yorgun + (dt if urk else -dt), 0.0, 6.0)
+		k.set_meta("yorgun", yorgun)
+		if yorgun > 2.5:
+			v *= 0.45
+		k.yurut(atan2(hedef.x - p.x, hedef.y - p.y), v, dt, 7.0)
+
+func _bocek() -> Node3D:
+	var kok := Node3D.new()
+	var koyu := StandardMaterial3D.new()
+	koyu.albedo_color = Color(0.09, 0.055, 0.03)
+	koyu.roughness = 0.28
+	koyu.metallic = 0.3
+	for parca: Array in [[Vector3(0, 0.014, -0.012), Vector3(0.024, 0.018, 0.036)], [Vector3(0, 0.015, 0.012), Vector3(0.018, 0.015, 0.018)], [Vector3(0, 0.014, 0.027), Vector3(0.012, 0.011, 0.012)]]:
+		var m := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 0.5
+		s.height = 1.0
+		s.radial_segments = 10
+		s.rings = 5
+		s.material = koyu
+		m.mesh = s
+		m.position = parca[0]
+		m.scale = parca[1]
+		kok.add_child(m)
+	var bacak := CylinderMesh.new()
+	bacak.top_radius = 0.0012
+	bacak.bottom_radius = 0.0018
+	bacak.height = 0.028
+	bacak.radial_segments = 4
+	bacak.material = koyu
+	for i in 6:
+		var m := MeshInstance3D.new()
+		m.mesh = bacak
+		var yan := -1.0 if i < 3 else 1.0
+		m.position = Vector3(yan * 0.017, 0.009, (i % 3) * 0.014 - 0.012)
+		m.rotation.z = yan * 1.0
+		kok.add_child(m)
+	return kok
+
+func _bocekler(dt: float) -> void:
+	if asama != 1:
+		return
+	_boc_t -= dt
+	if bocekler.size() < 6 and _boc_t <= 0.0:
+		_boc_t = 2.0
+		var a := randf() * TAU
+		var x := D.yuva.x + cos(a) * randf_range(2.0, 8.0)
+		var z := D.yuva.z + sin(a) * randf_range(2.0, 8.0)
+		if D.A.derinlik(x, z) < -0.1:
+			var b := _bocek()
+			b.position = Vector3(x, D.A.y(x, z), z)
+			b.set_meta("yon", randf() * TAU)
+			b.set_meta("t", 0.0)
+			D.add_child(b)
+			bocekler.append(b)
+	for b in bocekler:
+		var m: float = b.get_meta("t") - dt
+		var yon: float = b.get_meta("yon")
+		if m < -randf_range(0.5, 2.0):
+			m = randf_range(0.15, 0.6)
+			yon = randf() * TAU
+		var yakin := b.position.distance_to(P.position) < 0.9 and not P.comeldi and P.hiz > 0.7
+		if yakin:
+			yon = atan2(b.position.x - P.position.x, b.position.z - P.position.z)
+			m = 0.4
+		if m > 0.0:
+			var v := 0.75 if yakin else 0.22
+			b.position.x += sin(yon) * v * dt
+			b.position.z += cos(yon) * v * dt
+		b.position.y = D.A.y(b.position.x, b.position.z)
+		b.rotation.y = yon
+		b.set_meta("t", m)
+		b.set_meta("yon", yon)
+
+func _ucanlar(dt: float) -> void:
+	for i in ucanlar.size():
+		var u := ucanlar[i]
+		var aci := t * (0.16 + i * 0.015) + i * 1.7 + sure * 0.02
+		var r := 22.0 + i * 7.0
+		var c := D.su_kiyi
+		var yeni := Vector3(c.x + cos(aci) * r, c.y + 9.0 + i * 1.8 + sin(t * 0.7 + i) * 1.5, c.z + sin(aci) * r)
+		u.position = yeni
+		u.rotation = Vector3(0, -aci, sin(t * 0.5 + i) * 0.25)
+
+# ---------- eylemler ----------
+func yakin_eylem() -> String:
+	if asama == 0 or P.olu:
+		return ""
+	var on := Vector3(sin(P.yon), 0, cos(P.yon))
+	var agiz := P.position + on * (1.35 * P.olcek)
+	var erim := 0.25 + P.olcek * 0.75
+	for b in bocekler:
+		if agiz.distance_to(b.position) < erim:
+			return "Yakala"
+	for k in kucukler:
+		if agiz.distance_to(k.position) < erim + 0.25:
+			return "Avlan"
+	if D.A.derinlik(agiz.x, agiz.z) > -0.06 or D.A.derinlik(P.position.x, P.position.z) > 0.01:
+		return "Su iç"
+	return "Isır"
+
+func isir() -> void:
+	if asama == 0:
+		kir()
+		return
+	if P.olu or P.mesgul():
+		return
+	var e := yakin_eylem()
+	var on := Vector3(sin(P.yon), 0, cos(P.yon))
+	var agiz := P.position + on * (1.35 * P.olcek)
+	var erim := 0.25 + P.olcek * 0.75
+	if e == "Yakala":
+		for b in bocekler:
+			if agiz.distance_to(b.position) < erim:
+				bocekler.erase(b)
+				b.queue_free()
+				break
+		_yedi(18.0)
+		P.eylem("Saldir", 0.55, 2.4)
+	elif e == "Avlan":
+		for k in kucukler:
+			if agiz.distance_to(k.position) < erim + 0.25:
+				kucukler.erase(k)
+				_kacan = null
+				k.queue_free()
+				break
+		_yedi(34.0)
+		P.eylem("Ye", 1.8, 1.6)
+	elif e == "Su iç":
+		P.eylem("Ic", 2.2, 2.0)
+		P.susuzluk = minf(100.0, P.susuzluk + 34.0)
+		P.ses.stream = load("res://ses/ortam/ic.ogg")
+		P.ses.pitch_scale = 1.0
+		P.ses.play()
+		_mesaj.erase("su")
+	else:
+		P.eylem("Saldir", 0.6, 2.2)
+		P.seslen("saldiri", P._kalinlik())
+		# av yakındayken boşa giden ısırık
+		for b in bocekler + kucukler:
+			if P.position.distance_to(b.position) < 2.5:
+				Muzik.vurgu("iska")
+				break
+
+func _yedi(m: float) -> void:
+	P.aclik = minf(100.0, P.aclik + m)
+	avlar += 1
+	toplam_av += 1
+	_mesaj.erase("ac")
+	P.ses.stream = load("res://ses/ortam/ye%d.ogg" % (randi() % 3))
+	P.ses.pitch_scale = 1.0
+	P.ses.play()
+	if avlar == 1:
+		Muzik.vurgu("aferin")
+		hud.anlat("İlk avın." if asama == 1 else "Avın sıcak. Güçleniyorsun.")
+
+func kokla() -> void:
+	if asama == 0 or P.olu:
+		return
+	for n in koku_izi:
+		if is_instance_valid(n):
+			n.queue_free()
+	koku_izi.clear()
+	var hedefler: Array = [[D.su_kiyi, Color(0.35, 0.7, 1.0)]]
+	var en := 1e9
+	var av := Vector3.ZERO
+	for b in bocekler + kucukler:
+		var u := P.position.distance_to(b.position)
+		if u < en:
+			en = u
+			av = b.position
+	if en < 1e8:
+		hedefler.append([av, Color(1.0, 0.72, 0.25)])
+	if asama == 2 and not surude and suru.size() > 0:
+		hedefler.append([suru[0].position, Color(0.75, 1.0, 0.55)])
+	if yirtici.position.distance_to(P.position) < 60.0:
+		hedefler.append([yirtici.position, Color(1.0, 0.25, 0.2)])
+	var disk := QuadMesh.new()
+	disk.size = Vector2(1, 1)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	var doku := GradientTexture2D.new()
+	doku.gradient = g
+	doku.fill = GradientTexture2D.FILL_RADIAL
+	doku.fill_from = Vector2(0.5, 0.5)
+	doku.fill_to = Vector2(0.5, 0.0)
+	for h: Array in hedefler:
+		var mal := StandardMaterial3D.new()
+		mal.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mal.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mal.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mal.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mal.billboard_keep_scale = true
+		mal.albedo_texture = doku
+		mal.albedo_color = h[1]
+		var a: Vector3 = P.position
+		var fark: Vector3 = h[0] - a
+		fark.y = 0.0
+		var uz := minf(fark.length(), 26.0)
+		var y := fark.normalized()
+		var yan := Vector3(y.z, 0, -y.x)
+		var n := int(uz / 0.55)
+		for i in range(2, n):
+			var s := i * 0.55
+			var q := a + y * s + yan * sin(s * 1.1) * 0.22
+			q.y = maxf(D.A.y(q.x, q.z), D.A.su_y(q.x, q.z)) + 0.12 + P.olcek * 0.4 + sin(s * 2.3) * 0.06
+			var m := MeshInstance3D.new()
+			m.mesh = disk
+			m.material_override = mal
+			m.position = q
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.scale = Vector3.ONE * 0.001
+			D.add_child(m)
+			koku_izi.append(m)
+			var tw := m.create_tween()
+			tw.tween_interval(i * 0.035)
+			tw.tween_property(m, "scale", Vector3.ONE * (0.05 + P.olcek * 0.1), 0.3)
+			tw.tween_interval(3.5)
+			tw.tween_property(m, "scale", Vector3.ONE * 0.001, 0.8)
+			tw.tween_callback(m.queue_free)
+
+func ozet_metni(neden: String) -> String:
+	var a: Dictionary = tur.asamalar[asama]
+	var s := "%s · %s aşaması\n" % [tur.ad, a.ad]
+	if neden != "":
+		s += "Ölüm nedeni: %s\n" % neden
+	s += "Yaşam süresi: %d dk %d sn\n" % [int(sure) / 60, int(sure) % 60]
+	s += "Av sayısı: %d\nGidilen yol: %d m\nKaybedilen kardeş: %d" % [toplam_av, int(yol), kayip]
+	if secim != "":
+		s += "\nSeçim: " + secim
+	return s
+
+func olum(neden: String) -> void:
+	Muzik.cal("olum", 0.5)
+	await get_tree().create_timer(3.0).timeout
+	bitti = true
+	if Oyun.tek_hayat:
+		Oyun.kayit_sil()
+	hud.ozet("Hayat sona erdi", ozet_metni(neden), not Oyun.tek_hayat)
